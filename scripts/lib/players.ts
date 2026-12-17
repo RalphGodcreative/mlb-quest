@@ -1,11 +1,10 @@
 // Loading player data and picking lineups, shared by the terminal game and simulator.
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { parsePlayerFile } from '../../src/data/validate';
 import type { Batter, Pitcher, PlayerFile, Team } from '../../src/engine/types';
+import { DATA_DIR } from './paths';
 
-const DATA_DIR = join(dirname(fileURLToPath(import.meta.url)), '../../src/data');
 
 /** The game's active data if the build made it, otherwise the sample players. */
 export function loadPlayers(): PlayerFile {

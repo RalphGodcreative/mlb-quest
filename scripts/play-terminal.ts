@@ -61,6 +61,14 @@ const POWER_EFFECTS: Record<PowerCode, string> = {
   IRON_ARM: 'regain 3 energy',
 };
 
+/** Last name, keeping suffixes: "Jazz Chisholm Jr." -> "Chisholm Jr.". */
+export function shortName(full: string): string {
+  const parts = full.split(' ');
+  const suffix = /^(jr\.?|sr\.?|ii|iii|iv|v)$/i;
+  if (parts.length > 2 && suffix.test(parts[parts.length - 1]!)) return parts.slice(-2).join(' ');
+  return parts[parts.length - 1]!;
+}
+
 const stars = (n: number) => '*'.repeat(n).padEnd(5, '.');
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 const rate3 = (x: number | null) => (x === null ? ' -- ' : x.toFixed(3).replace(/^0/, ''));
@@ -87,7 +95,7 @@ function halfLabel(duel: number, you: Side): string {
 function printBoard(io: TerminalIO, s: GameState, you: Side): void {
   const cpu = otherSide(you);
   const energy = (side: Side) =>
-    s.teams[side].pitchers.map((p) => `${p.name.en.split(' ').pop()} ${s.energy[side][p.id]}`).join(', ');
+    s.teams[side].pitchers.map((p) => `${shortName(p.name.en)} ${s.energy[side][p.id]}`).join(', ');
   const power = (side: Side) => {
     const holder = [...s.teams[side].batters, ...s.teams[side].pitchers].find((p) => p.power);
     if (!holder) return 'none';
@@ -100,7 +108,7 @@ function printBoard(io: TerminalIO, s: GameState, you: Side): void {
   io.print(`Your energy: ${energy(you)}   Superpower: ${power(you)}`);
   io.print(`CPU energy:  ${energy(cpu)}   Superpower: ${power(cpu)}`);
   const bat = battingSideOf(s.duel);
-  const unused = legalCards(s, bat).map((b) => b.name.en.split(' ').pop()).join(', ');
+  const unused = legalCards(s, bat).map((b) => shortName(b.name.en)).join(', ');
   io.print(`${bat === you ? 'Your' : 'CPU'} batters still to bat this round: ${unused}`);
 }
 

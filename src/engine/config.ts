@@ -85,6 +85,26 @@ export const CONFIG = {
     defaultMatches: 10_000,
   },
 
+  /** Building real player data (TECH_SPEC section 5). */
+  dataBuild: {
+    /** DATA_SEASON. Change by hand after each season ends. */
+    season: 2026,
+    /** A saved players.json younger than this is used without fetching. */
+    maxAgeDays: 30,
+    /** Minimum sample for a card. */
+    minBatterPA: 100,
+    minPitcherBF: 100,
+    /** A pitcher who started at least this share of his games is an SP. */
+    starterShare: 0.5,
+    apiBase: 'https://statsapi.mlb.com/api/v1',
+    /** Player ids per handedness request. */
+    peoplePerRequest: 150,
+    pauseMs: 750,
+    maxRetries: 3,
+    retryDelayMs: 2000,
+    timeoutMs: 60_000,
+  },
+
   /** Player data checks (TECH_SPEC section 5). */
   data: {
     rateTolerance: 1e-6,

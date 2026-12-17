@@ -61,7 +61,7 @@ Each card shows:
 
 ### Overall stars
 
-Stars are ranked separately for batters and pitchers. Batters rank by OPS, and pitchers by lowest OPS allowed. **[default]**
+Stars are ranked separately for batters and pitchers. Batters rank by OPS, and pitchers by lowest OPS allowed. The OPS used for ranking is calculated from the player's steadied overall rates (section 6), so a hot small sample doesn't outrank a full season. The card still shows his real AVG and OPS. **[default]**
 
 | Overall | Share of players |
 |---|---|

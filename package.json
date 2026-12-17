@@ -5,8 +5,10 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "build": "tsx scripts/prepare-data.ts",
     "play": "tsx scripts/play-terminal.ts",
-    "simulate": "tsx scripts/simulate.ts"
+    "simulate": "tsx scripts/simulate.ts",
+    "fetch-players": "tsx scripts/fetch-players.ts"
   },
   "type": "module",
   "devDependencies": {
