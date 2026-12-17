@@ -214,6 +214,8 @@ src/data/active-players.json
 
 ## 8. Screens
 
+The look and layout are in `SCREEN_SPEC.md`. These rules apply to every screen:
+
 - Design for phones first, from 360 px wide, then widen for desktop.
 - Cards must be playable by tap, mouse and keyboard.
 - Do not rely on color alone to show results or rallies.
@@ -256,5 +258,4 @@ Finish and review each step before starting the next.
 
 ## 12. Still open
 
-- Whether GitHub's build machines can reach the MLB API. Test this with one small request at the start of step 3.
 - Conquest map and recruiting rules
