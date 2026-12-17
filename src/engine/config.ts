@@ -70,6 +70,21 @@ export const CONFIG = {
     level1PowerChance: 0.2,
   },
 
+  /**
+   * Made-up test teams for the balance report (BATTLE_SPEC section 10).
+   * Quality 1 = league average. A batter's rates are scaled by quality^exponent
+   * for each result, then divided by the total; a pitcher uses 1 / quality.
+   */
+  simulation: {
+    quality: { weak: 0.8, average: 1, good: 1.2, elite: 1.45 },
+    exponents: { K: -1, BB: 1, HBP: 0, '1B': 0.5, '2B': 1, '3B': 1, HR: 1.5, GO: 0, FO: 0 } satisfies Record<Outcome, number>,
+    /** Energy of the three pitchers on a test team: two regular starters and a reliever. */
+    energies: [4, 4, 2],
+    /** Same team, 3 energy short. */
+    shortEnergies: [3, 2, 2],
+    defaultMatches: 10_000,
+  },
+
   /** Player data checks (TECH_SPEC section 5). */
   data: {
     rateTolerance: 1e-6,

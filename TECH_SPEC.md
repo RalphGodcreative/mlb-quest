@@ -1,6 +1,8 @@
 # Tech Spec
 
-Version 2, 2026-12-17. Covers how the game is built, tested and published. Battle rules are in `BATTLE_SPEC.md`. If the two disagree about a game rule, `BATTLE_SPEC.md` wins.
+Version 3, 2026-12-17. Covers how the game is built, tested and published. Battle rules are in `BATTLE_SPEC.md`. If the two disagree about a game rule, `BATTLE_SPEC.md` wins.
+
+**Changed from version 2:** the first version is in English only. Traditional Chinese comes later.
 
 **Changed from version 1:** the build now fetches real MLB stats and saves them into the published game. Made-up players are only a backup.
 
@@ -12,11 +14,11 @@ Items marked **[default]** were not explicitly decided and can be changed.
 
 - Single-player, in the browser, on desktop and phone
 - Hosted on GitHub Pages
-- Traditional Chinese and English, with a switch
+- English only. All screen text still goes through `i18n`, so Traditional Chinese can be added later without changing the screens
 - Real MLB players, fetched and saved during the build
 - No server, accounts or saved games
 
-**Later, not now:** Firebase sign-in, saved games, online matches.
+**Later, not now:** Traditional Chinese (`zh-TW`) with a language switch, Firebase sign-in, saved games, online matches.
 
 ## 2. Stack
 
@@ -54,7 +56,7 @@ src/
     players.json           real players, made by the build, NOT committed
     active-players.json    the copy the game uses, made by the build, NOT committed
   ui/            screens and components
-  i18n/          zh-TW.ts, en.ts
+  i18n/          en.ts (zh-TW.ts later)
 scripts/
   fetch-players.ts
   prepare-data.ts
@@ -217,7 +219,8 @@ src/data/active-players.json
 - Do not rely on color alone to show results or rallies.
 - Respect the device's reduced-motion setting by replacing card flips with a simple fade.
 - All display text lives in `i18n`. A missing translation must fail the type check.
-- Use the browser's language on first load: Chinese gets `zh-TW`, and everything else gets `en`. **[default]**
+- When `zh-TW` is added: use the browser's language on first load. Chinese gets `zh-TW`, and everything else gets `en`. **[default]**
+- The terminal version (`npm run play`) is a developer tool. Its text is English and lives in the script, not in `i18n`.
 
 ## 9. Tests
 

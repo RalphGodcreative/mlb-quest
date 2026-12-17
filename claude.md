@@ -10,4 +10,4 @@
 - Run the tests and type check before saying a step is done.
 - Never commit players.json.
 
-Current step: 1
+Current step: 2

@@ -4,7 +4,9 @@
   "description": "MLB conquest card game",
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "play": "tsx scripts/play-terminal.ts",
+    "simulate": "tsx scripts/simulate.ts"
   },
   "type": "module",
   "devDependencies": {

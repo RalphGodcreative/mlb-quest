@@ -18,11 +18,11 @@ describe('computer opponent', () => {
     expect(viewFor(a, 'defender').myChoice).toEqual({ cardId: 'pin-p1', usePower: true });
   });
 
-  it('views are copies, so the AI cannot change the real state', () => {
-    const s = startMatch(1);
-    const v = viewFor(s, 'attacker');
-    v.scores.attacker = 99;
-    expect(s.scores.attacker).toBe(0);
+  it('never puts the hidden choice anywhere in the view', () => {
+    const s0 = startMatch(1, 'HAR', 'PIN');
+    const s = submitChoice(s0, 'defender', { cardId: 'pin-p3', usePower: false });
+    const json = JSON.stringify(viewFor(s, 'attacker'));
+    expect(json).not.toMatch(/"pending"|"rng"|"cardId"/);
   });
 
   it('Level 2 makes legal choices and is deterministic for a seed', () => {

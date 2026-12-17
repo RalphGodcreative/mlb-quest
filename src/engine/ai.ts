@@ -25,15 +25,21 @@ export type PlayerView = Omit<GameState, 'pending' | 'rng'> & {
   opponentHasChosen: boolean;
 };
 
-/** The limited view one side is allowed to see. */
+/**
+ * The limited view one side is allowed to see. It leaves out the opponent's
+ * face-down choice and the random state. It shares the open parts of the state
+ * instead of copying them: the engine never changes its inputs, and the tests
+ * play computer opponents on a frozen state to prove it.
+ */
 export function viewFor(state: GameState, side: Side): PlayerView {
   const { pending, rng: _rng, ...open } = state;
-  return structuredClone({
+  const mine = pending[side];
+  return {
     ...open,
     side,
-    myChoice: pending[side],
+    myChoice: mine ? { ...mine } : null,
     opponentHasChosen: pending[otherSide(side)] !== null,
-  });
+  };
 }
 
 /** The AI keeps its own seeded generator, separate from the match's. */
