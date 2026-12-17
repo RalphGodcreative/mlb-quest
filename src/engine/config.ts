@@ -1,0 +1,85 @@
+// Every tunable number for the battle (BATTLE_SPEC sections 5-9) and data checks.
+import type { Outcome, Rates } from './types';
+
+const PLACEHOLDER_RATES: Rates = {
+  K: 0.22,
+  BB: 0.08,
+  HBP: 0.01,
+  '1B': 0.14,
+  '2B': 0.045,
+  '3B': 0.005,
+  HR: 0.03,
+  GO: 0.24,
+  FO: 0.23,
+};
+
+export const CONFIG = {
+  match: {
+    rounds: 2,
+    halvesPerRound: 2,
+    duelsPerHalf: 5,
+    battersPerTeam: 5,
+    pitchersPerTeam: 3,
+  },
+
+  /** Section 7. */
+  points: { K: -1, BB: 1, HBP: 1, '1B': 2, '2B': 3, '3B': 4, HR: 5, GO: 0, FO: 0 } satisfies Record<Outcome, number>,
+  rally: {
+    bonus: 1,
+    /** Results that start or continue a rally. */
+    reachesBase: ['BB', 'HBP', '1B', '2B', '3B', 'HR'] as readonly Outcome[],
+    /** Results that end a rally. Others (FO) leave it unchanged. */
+    ends: ['GO', 'K'] as readonly Outcome[],
+  },
+
+  /** Section 6. Power applied to each player's rate / league rate. 1 = real stats. */
+  statExaggeration: 1.0,
+  /** Placeholder league rates, used for all four pairings until real data exists. */
+  placeholderLeague: PLACEHOLDER_RATES,
+  /** Steadying weights for small samples (used when building player data). */
+  steadying: { overallWeight: 100, splitWeight: 200 },
+
+  /** Section 5. Share of players per star rating, from 5 stars down to 1. */
+  starShares: { 5: 0.05, 4: 0.15, 3: 0.3, 2: 0.3, 1: 0.2 },
+
+  /** Section 8. Minimum batters faced per appearance for each energy level. */
+  energyThresholds: [
+    { minBattersFaced: 24, energy: 5 },
+    { minBattersFaced: 20, energy: 4 },
+    { minBattersFaced: 8, energy: 3 },
+    { minBattersFaced: 0, energy: 2 },
+  ],
+  energyPerDuel: 1,
+  tired: { K: 0.8, BB: 1.25, HBP: 1.25, HR: 1.25 } as Partial<Record<Outcome, number>>,
+
+  /** Section 9. */
+  powers: {
+    moonshotHrMultiplier: 3,
+    strikeoutPitchKMultiplier: 2,
+    ironArmEnergy: 3,
+  },
+
+  /** Computer opponent. */
+  ai: {
+    /** Softmax temperature in points; higher = more random. */
+    level2Temperature: 0.05,
+    /** Level 2 uses its superpower when it adds more than this many expected points,
+     *  or for any gain at that card's last chance in the match. */
+    level2PowerGain: 0.4,
+    /** Level 1 attaches its superpower with this chance when allowed. */
+    level1PowerChance: 0.2,
+  },
+
+  /** Player data checks (TECH_SPEC section 5). */
+  data: {
+    rateTolerance: 1e-6,
+    minBattersPerTeam: 5,
+    minPitchersPerTeam: 3,
+    playerCount: {
+      sample: { min: 16, max: 500 },
+      mlb: { min: 300, max: 2000 },
+    },
+  },
+} as const;
+
+export type Config = typeof CONFIG;

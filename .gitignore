@@ -1,0 +1,6 @@
+node_modules
+dist
+.cache
+src/data/players.json
+src/data/active-players.json
+.env*
