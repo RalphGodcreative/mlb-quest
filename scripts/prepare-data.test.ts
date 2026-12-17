@@ -152,3 +152,13 @@ describe('fetching', () => {
     expect(calls).toBe(3);
   });
 });
+
+describe('GitHub Actions outputs', () => {
+  it('reports whether new stats were fetched', async () => {
+    const { githubOutputs } = await import('./prepare-data');
+    const fetched = await run({ fetchFresh: async () => mlbFile(2026, NOW.toISOString()) });
+    expect(githubOutputs(fetched)).toBe('fetched=true\nused=fetched\n');
+    const sampleOnly = await run({ dataSource: 'sample' });
+    expect(githubOutputs(sampleOnly)).toBe('fetched=false\nused=sample\n');
+  });
+});

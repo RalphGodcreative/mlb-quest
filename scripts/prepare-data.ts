@@ -5,7 +5,7 @@
 //   dev:   never fetch; use a good players.json for the season, else the sample.
 //   force: always fetch (npm run fetch-players); on failure keep the last good file.
 // DATA_SOURCE=sample always uses the sample players.
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { checkPlayerFile, parsePlayerFile } from '../src/data/validate';
@@ -135,9 +135,24 @@ export async function prepareData(o: PrepareOptions): Promise<PrepareResult> {
 }
 
 /** Command-line entry, shared with fetch-players. */
+/** Lines for GitHub Actions step outputs: whether new stats were fetched, and what the site uses. */
+export function githubOutputs(result: PrepareResult): string {
+  return `fetched=${result.fetched}\nused=${result.used}\n`;
+}
+
+/**
+ * Command-line entry, shared with fetch-players. FORCE_REFRESH=true turns a build
+ * into a forced refresh (the deploy workflow's "Refresh player data" option).
+ */
 export async function runPrepareData(mode: Mode): Promise<void> {
+  const forced = mode === 'build' && process.env.FORCE_REFRESH === 'true';
   try {
-    await prepareData({ mode, dataSource: process.env.DATA_SOURCE, log: (l) => console.log(l) });
+    const result = await prepareData({
+      mode: forced ? 'force' : mode,
+      dataSource: process.env.DATA_SOURCE,
+      log: (l) => console.log(l),
+    });
+    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, githubOutputs(result));
   } catch (e) {
     console.error(e instanceof Error ? e.message : e);
     process.exitCode = 1;

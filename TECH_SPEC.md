@@ -199,7 +199,7 @@ GitHub may clear an unused cache. That is fine, because the next build fetches t
 
 - On a free GitHub account, Pages needs a public repo.
 - In the repo's **Settings > Pages**, set the source to **GitHub Actions**.
-- Set `base` in `vite.config.ts` to `/<repo-name>/`. If it is wrong, the page loads blank.
+- Set `base` in `vite.config.ts` to `/<repo-name>/`. If it is wrong, the page loads blank. The repo is `RalphGodcreative/mlb-quest`, so `base` is `/mlb-quest/` and the site is https://ralphgodcreative.github.io/mlb-quest/.
 
 ### `.gitignore` must include
 
@@ -256,6 +256,5 @@ Finish and review each step before starting the next.
 
 ## 12. Still open
 
-- Repo name, needed for the `base` setting
 - Whether GitHub's build machines can reach the MLB API. Test this with one small request at the start of step 3.
 - Conquest map and recruiting rules

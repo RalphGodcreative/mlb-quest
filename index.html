@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MLB Quest</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        box-sizing: border-box;
+        text-align: center;
+      }
+      main {
+        max-width: 32rem;
+      }
+      h1 {
+        font-size: clamp(1.8rem, 8vw, 2.6rem);
+        margin: 0 0 0.75rem;
+      }
+      #data {
+        font-size: 1.05rem;
+        margin: 0;
+      }
+      #players,
+      #soon {
+        opacity: 0.75;
+        margin: 0.4rem 0 0;
+      }
+      footer {
+        margin-top: 2.5rem;
+        font-size: 0.8rem;
+        opacity: 0.6;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 id="title">MLB Quest</h1>
+      <p id="data"></p>
+      <p id="players"></p>
+      <p id="soon"></p>
+      <footer id="notice"></footer>
+    </main>
+    <script type="module" src="/src/ui/main.ts"></script>
+  </body>
+</html>

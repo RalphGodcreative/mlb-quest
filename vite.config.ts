@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 
-// `base` must be '/<repo-name>/' before publishing (TECH_SPEC section 7).
-// The repo name is still open, so it stays '/' until step 4.
+// The site is published at https://<user>.github.io/mlb-quest/ (TECH_SPEC section 7).
+// If this is wrong, the page loads blank.
 export default defineConfig({
-  base: '/',
+  base: '/mlb-quest/',
 });

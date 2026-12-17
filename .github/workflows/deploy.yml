@@ -1,0 +1,83 @@
+# Publishes the game to GitHub Pages (TECH_SPEC section 7).
+# Runs on every push to main, and by hand from the Actions tab.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: Refresh player data
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a newer push waits rather than cancelling a running deploy.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # If either fails, nothing is published.
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Restore last good player data
+        uses: actions/cache/restore@v6
+        with:
+          path: src/data/players.json
+          key: players-${{ github.run_id }}
+          restore-keys: players-
+
+      # Fetches new stats if the saved ones are missing, for another season, or
+      # 30+ days old. If the download fails, the build goes on with the last good
+      # data, or the sample players.
+      - name: Build
+        id: build
+        run: npm run build
+        env:
+          FORCE_REFRESH: ${{ github.event_name == 'workflow_dispatch' && inputs.refresh && 'true' || 'false' }}
+
+      - name: Save new player data
+        if: steps.build.outputs.fetched == 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: src/data/players.json
+          key: players-${{ github.run_id }}
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
