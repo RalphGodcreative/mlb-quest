@@ -3,11 +3,11 @@
 // The text here is English and lives in this script (TECH_SPEC section 8).
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
-import { chooseCard, expectedPoints, viewFor, type AiLevel } from '../src/engine/ai';
+import { chooseCard, viewFor, type AiLevel } from '../src/engine/ai';
+import { previewDuel, type PreviewLine } from '../src/engine/preview';
 import {
   battingSideOf,
   canUsePower,
-  duelOdds,
   EngineError,
   isOver,
   legalCards,
@@ -18,7 +18,6 @@ import {
   submitChoice,
   TOTAL_DUELS,
 } from '../src/engine/battle';
-import { POWER_TIMING } from '../src/engine/powers';
 import type { Batter, DuelRecord, GameState, Outcome, Pitcher, PlayerFile, PowerCode, Side, Team } from '../src/engine/types';
 import { defaultLineup, loadPlayers, teamCodes, teamPlayers } from './lib/players';
 
@@ -113,33 +112,17 @@ function printBoard(io: TerminalIO, s: GameState, you: Side): void {
 }
 
 function previewLines(s: GameState, you: Side, card: Batter | Pitcher): string[] {
-  const cpu = otherSide(you);
-  const batting = roleOf(s, you) === 'batting';
   const lines = [`Preview: ${card.name.en} against each card the computer could play`];
   lines.push(`  ${'Opponent'.padEnd(22)} ${'Exp. pts'.padStart(8)}  ${'K'.padStart(6)} ${'BB'.padStart(6)} ${'1B'.padStart(6)} ${'XBH'.padStart(6)} ${'HR'.padStart(6)} ${'Out'.padStart(6)}`);
-  const usePower = canUsePower(s, you, card);
-  for (const other of legalCards(s, cpu)) {
-    const batter = (batting ? card : other) as Batter;
-    const pitcher = (batting ? other : card) as Pitcher;
-    const pitchSide = batting ? cpu : you;
-    const variants: [string, PowerCode | null][] = [['', null]];
-    if (usePower) variants.push([' +power', card.power!]);
-    for (const [label, power] of variants) {
-      const { odds } = duelOdds({
-        league: s.league,
-        batter,
-        pitcher,
-        pitcherEnergy: s.energy[pitchSide][pitcher.id] ?? 0,
-        batterPower: batting ? power : null,
-        pitcherPower: batting ? null : power,
-      });
-      const after = power && POWER_TIMING[power] === 'afterRoll' ? power : null;
-      const exp = expectedPoints(odds, s.rally, after);
-      const name = (other.name.en + label).padEnd(22);
+  for (const row of previewDuel(s, you, card)) {
+    const variants: [string, PreviewLine][] = [['', row.plain]];
+    if (row.withPower) variants.push([' +power', row.withPower]);
+    for (const [label, { odds, expected }] of variants) {
+      const name = (row.opponent.name.en + label).padEnd(22);
       const cells = [odds.K, odds.BB + odds.HBP, odds['1B'], odds['2B'] + odds['3B'], odds.HR, odds.GO + odds.FO]
         .map((x) => pct(x).padStart(6))
         .join(' ');
-      lines.push(`  ${name} ${exp.toFixed(2).padStart(8)}  ${cells}`);
+      lines.push(`  ${name} ${expected.toFixed(2).padStart(8)}  ${cells}`);
     }
   }
   lines.push('  Exp. pts = average points for the batting side. Odds include before-roll effects;');

@@ -49,8 +49,19 @@ Top to bottom, on a 360–430 px wide phone:
 - Rows slide in about 24 px with a fade, over 0.4–0.7 s, one after another. No 3D card flip.
 - With reduced motion turned on, everything appears in place with a short fade only (TECH_SPEC section 8).
 
-## 5. Still to design in step 5 (same look)
+## 5. Other screens (built in step 5, same look)
 
-- **Match setup:** choose your side (attacker or defender), the computer's level, both teams, and the lineup (5 batters, 3 pitchers; default = most stars).
-- **Final score:** the score by round, the winner ("The defender wins ties" when tied), and a duel-by-duel list.
-- **Pitching turn:** the same layout as section 2, with your pitchers in the list and the computer's unused batters in the strip.
+- **Match setup:** navy title bar, then:
+  - Your side: two tiles, Attacker ("Bats first") and Defender ("Wins ties").
+  - Computer level: two tiles, Level 1 · random and Level 2 · smart (the default).
+  - Your team and the computer's team: two drop-downs with team codes.
+  - Your lineup: the team's batters, then its pitchers, sorted by stars. The default is the 5 batters and 3 pitchers with the most stars. Tapping a row adds it or takes it out. Once a list is full, the other rows are disabled. A "Most stars" link puts the default back.
+  - A one-line rules summary, the data label (season and fetch date) and the "Not affiliated with MLB" notice.
+  - The red **PLAY BALL** button, which only works with exactly 5 batters and 3 pitchers. The computer always uses its team's default lineup.
+- **Pitching turn:** the same layout as section 2. The score bar shows ▼, the strip shows the computer's batters still to bat this round, and the list shows your pitchers with their energy. The odds preview shows *their* expected points, labeled "lower is better".
+- **Final score:** a navy bar with the winner in big yellow letters ("You win" or "Computer wins"), plus "Tied score: the defender wins ties." when the scores are tied. Below it:
+  - A line score: each side's points in R1 and R2, and the total. The winner's row has a yellow edge.
+  - The duel-by-duel list: number, who batted, batter v pitcher, result in words, and points. Your duels have a yellow edge.
+  - The red **PLAY AGAIN** button, which goes back to setup with the last choices kept.
+- **Odds preview number:** always the batting side's expected points, after any after-roll superpower.
+- **Order of choices:** you play face down first, then the computer chooses from its limited view, so its choice never depends on yours. Reloading the page ends the match (no saved games yet).

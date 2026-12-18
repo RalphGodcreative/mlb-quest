@@ -28,9 +28,10 @@ Items marked **[default]** were not explicitly decided and can be changed.
 | Build tool | Vite |
 | Screens | React |
 | Card animation | Motion |
+| Fonts | Fontsource packages (Bebas Neue, Barlow, Barlow Condensed), bundled with the site so no font server is contacted |
 | Map | SVG |
 | Game state | Zustand |
-| Tests | Vitest |
+| Tests | Vitest; Testing Library for React and jsdom for screen tests |
 | Running scripts | tsx |
 | Package manager | npm **[default]** |
 | Hosting | GitHub Pages, published by GitHub Actions |
@@ -50,12 +51,21 @@ src/
     battle.ts    match flow, scoring, rallies, energy
     powers.ts    superpowers
     ai.ts        computer opponent
+    lineup.ts    teams and default lineups
+    preview.ts   odds preview while choosing
     types.ts
   data/
     sample-players.json    made-up players, committed
     players.json           real players, made by the build, NOT committed
     active-players.json    the copy the game uses, made by the build, NOT committed
   ui/            screens and components
+    main.tsx     entry: loads active-players.json
+    App.tsx      picks the current screen
+    store.ts     Zustand store for one match against the computer
+    describe.ts  pure helpers that turn engine data into display values
+    parts.tsx    shared pieces: score bar, stars, energy, splits
+    SetupScreen.tsx, PickScreen.tsx, FlipScreen.tsx, FinalScreen.tsx
+    styles.css   the Broadcast look (SCREEN_SPEC)
   i18n/          en.ts (zh-TW.ts later)
 scripts/
   fetch-players.ts
@@ -232,6 +242,7 @@ The look and layout are in `SCREEN_SPEC.md`. These rules apply to every screen:
 - **Hidden cards:** the computer opponent's view never contains the human's current choice
 - **Data:** the sample file passes the same checks as real data
 - **Failed download:** a failed or bad fetch never replaces the last good file, and the build still finishes
+- **Screens:** full matches as attacker and defender are played through the screens in jsdom, with the sample players
 
 ## 10. Firebase, later
 
