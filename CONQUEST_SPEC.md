@@ -62,7 +62,7 @@ At the start of a campaign, each region's pool is dealt to 5 seats: its 4 cities
 
 Snake order keeps the cities in a region roughly equal, and gives the reserve about one city's share of the best players. No player is in two places.
 
-Each city also needs at least 5 batters and 3 pitchers who can play, so a battle is always possible.
+The campaign needs real player data. If the game is using the sample players (TECH_SPEC section 5), the regions can't fill their cities, so the campaign can't be started and the start menu says why. **[default]**
 
 ## 4. Starting a campaign
 
@@ -129,7 +129,7 @@ After **every battle you play, won or lost**, each computer city takes one **gro
 2. It finds the best player of the same kind in its region's reserve.
 3. If the reserve player is better, they swap: the reserve player joins the city, and the weaker player goes to the reserve. Otherwise nothing happens.
 
-"Better" and "weaker" compare stars first, then the steadied OPS used to rank stars (BATTLE_SPEC section 5): higher OPS is better for a batter, and lower OPS allowed is better for a pitcher.
+"Better" and "weaker" compare stars first, then OPS. OPS is calculated from the player's saved rates against left- and right-handed opponents, weighted by plate appearances. Higher OPS is better for a batter, and lower OPS allowed is better for a pitcher. If both are equal, the player listed first in the player file is better. **[default]**
 
 - Cities in a region take their steps in map table order (section 2). **[default]**
 - The city you just attacked grows too, if you lost.
@@ -153,6 +153,7 @@ You win when you own all 20 cities. There is no way to lose the campaign: you ca
 
 Details go into `SCREEN_SPEC.md` once these rules are approved.
 
+- **Start menu:** Campaign or Quick match (the single battle from step 5).
 - **Campaign setup:** computer level, starting city.
 - **Map:** SVG map of the 20 cities and their borders, colored by owner, with your coins and roster count. Cities you can attack are highlighted. Buttons for Market and Roster.
 - **Attack:** the battle setup screen's lineup picker, then the existing battle screens.

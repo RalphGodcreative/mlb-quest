@@ -1,6 +1,8 @@
 # Tech Spec
 
-Version 3, 2026-12-17. Covers how the game is built, tested and published. Battle rules are in `BATTLE_SPEC.md`, and campaign rules in `CONQUEST_SPEC.md`. If this spec disagrees with either about a game rule, the game spec wins.
+Version 4, 2026-12-18. Covers how the game is built, tested and published. Battle rules are in `BATTLE_SPEC.md`, and campaign rules in `CONQUEST_SPEC.md`. If this spec disagrees with either about a game rule, the game spec wins.
+
+**Changed from version 3:** the campaign (step 6) adds engine files, screens, tests and a simulator mode.
 
 **Changed from version 2:** the first version is in English only. Traditional Chinese comes later.
 
@@ -51,7 +53,9 @@ src/
     battle.ts    match flow, scoring, rallies, energy
     powers.ts    superpowers
     ai.ts        computer opponent
-    lineup.ts    teams and default lineups
+    lineup.ts    teams, default lineups, player strength
+    map.ts       campaign regions, cities and borders
+    campaign.ts  the campaign (CONQUEST_SPEC)
     preview.ts   odds preview while choosing
     types.ts
   data/
@@ -61,10 +65,12 @@ src/
   ui/            screens and components
     main.tsx     entry: loads active-players.json
     App.tsx      picks the current screen
-    store.ts     Zustand store for one match against the computer
+    store.ts     Zustand store: start menu, quick match and campaign
     describe.ts  pure helpers that turn engine data into display values
     parts.tsx    shared pieces: score bar, stars, energy, splits
-    SetupScreen.tsx, PickScreen.tsx, FlipScreen.tsx, FinalScreen.tsx
+    pickers.tsx  tile choices and lineup lists, shared by setup screens
+    MenuScreen.tsx, SetupScreen.tsx, PickScreen.tsx, FlipScreen.tsx, FinalScreen.tsx
+    campaign/    campaign screens (SCREEN_SPEC section 6) and the map layout
     styles.css   the Broadcast look (SCREEN_SPEC)
   i18n/          en.ts (zh-TW.ts later)
 scripts/
@@ -139,7 +145,7 @@ The build gets the stats once and saves them into the game. **The game never con
 
 The 30-day rule stops every small code change from downloading everything again. A forced refresh skips it.
 
-`npm run dev` follows steps 3 to 5 only, so starting the game locally never triggers a download. Tests always use `sample-players.json`.
+`npm run dev` follows steps 3 to 5 only, so starting the game locally never triggers a download. Tests always use `sample-players.json`. Campaign tests copy the sample players into a made-up file with the 30 MLB team codes.
 
 The game shows the season and the date the stats were fetched, or "Sample players" if the backup is in use.
 
@@ -186,6 +192,7 @@ Checks before saving:
 | `npm run build` | Prepares player data, then builds the website |
 | `npm run play` | Plays a battle in the terminal |
 | `npm run simulate` | Runs 10,000 battles and prints the balance report |
+| `npm run simulate -- --campaign` | Plays 20 whole campaigns with a computer player and prints the campaign report |
 | `npm run fetch-players` | Forces a new download of player data |
 
 ## 7. GitHub setup
@@ -243,6 +250,8 @@ The look and layout are in `SCREEN_SPEC.md`. These rules apply to every screen:
 - **Data:** the sample file passes the same checks as real data
 - **Failed download:** a failed or bad fetch never replaces the last good file, and the build still finishes
 - **Screens:** full matches as attacker and defender are played through the screens in jsdom, with the sample players
+- **Campaign:** dealing, borders, coins, free recruits, growth, market and roster rules; the same seed gives the same campaign; a campaign survives a JSON round trip; the engine never changes its input
+- **Campaign screens:** a battle from the map and back, buying and releasing, victory and quitting, in jsdom
 
 ## 10. Firebase, later
 

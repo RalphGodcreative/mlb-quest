@@ -855,3 +855,178 @@ p {
     animation: none;
   }
 }
+
+/* ---- Start menu and campaign (SCREEN_SPEC section 6) ---- */
+.bar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.bar-links {
+  display: flex;
+  gap: 4px;
+}
+
+.bar-link {
+  background: none;
+  border: 1px solid var(--navy-2);
+  border-radius: var(--radius);
+  color: var(--yellow);
+  font-family: var(--font-label);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 14px;
+  min-height: 40px;
+  padding: 0 10px;
+}
+
+.menu-tiles {
+  display: grid;
+  gap: 10px;
+}
+
+.menu-tile {
+  min-height: 84px;
+  align-content: center;
+}
+
+.menu-tile .choice-main {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 1;
+}
+
+.menu-tile:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.map {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.map-border {
+  stroke: var(--line);
+  stroke-width: 2.5;
+}
+
+.map-hit {
+  fill: transparent;
+}
+
+.map-dot {
+  stroke: var(--navy);
+  stroke-width: 2;
+}
+
+.map-city.cpu .map-dot {
+  fill: var(--navy);
+}
+
+.map-city.mine .map-dot {
+  fill: var(--yellow);
+}
+
+.map-ring {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 3;
+}
+
+.map-city.reach {
+  cursor: pointer;
+}
+
+.map-city.picked .map-ring {
+  stroke: var(--navy);
+  stroke-width: 4;
+}
+
+.map-city.picked .map-dot {
+  fill: var(--red);
+}
+
+.map-city:focus-visible {
+  outline: none;
+}
+
+.map-city:focus-visible .map-hit {
+  stroke: var(--red);
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+
+.map-code {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 12px;
+  fill: var(--ink);
+}
+
+.player-row {
+  align-items: center;
+}
+
+.row-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.small-btn {
+  flex-shrink: 0;
+  min-height: 44px;
+  min-width: 76px;
+  padding: 0 10px;
+  background: var(--navy);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  font-family: var(--font-display);
+  font-size: 19px;
+  letter-spacing: 0.04em;
+}
+
+.small-btn:disabled {
+  background: var(--line);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.small-btn .price {
+  color: var(--yellow);
+}
+
+.small-btn:disabled .price {
+  color: inherit;
+}
+
+.report-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 16px;
+}
+
+.report-lines li {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 8px solid var(--navy);
+  border-radius: var(--radius);
+  padding: 10px;
+}
+
+.quit {
+  justify-self: start;
+}

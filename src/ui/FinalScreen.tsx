@@ -9,7 +9,8 @@ export function FinalScreen() {
   const t = useText();
   const game = useGame((s) => s.game)!;
   const settings = useGame((s) => s.settings)!;
-  const newMatch = useGame((s) => s.newMatch);
+  const afterFinal = useGame((s) => s.afterFinal);
+  const mode = useGame((s) => s.mode);
   const you = settings.you;
   const cpu = otherSide(you);
   const names = sideNames(settings);
@@ -75,8 +76,8 @@ export function FinalScreen() {
         </footer>
       </main>
       <div className="action-bar">
-        <button type="button" className="main-btn" onClick={newMatch}>
-          {t.playAgain}
+        <button type="button" className="main-btn" onClick={afterFinal}>
+          {mode === 'campaign' ? t.continue : t.playAgain}
         </button>
       </div>
     </div>

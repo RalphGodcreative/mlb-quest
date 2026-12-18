@@ -1,5 +1,6 @@
 // English text. Every language file must provide every message: a missing one
 // fails the type check (TECH_SPEC section 8).
+import type { RegionId } from '../engine/map';
 import type { Outcome, PowerCode, Side } from '../engine/types';
 
 export type Messages = {
@@ -94,6 +95,62 @@ export type Messages = {
   duelList: string;
   duelLine: (duel: number) => string;
   playAgain: string;
+  continue: string;
+
+  menu: {
+    link: string;
+    campaign: string;
+    campaignHelp: string;
+    campaignNeedsData: string;
+    quick: string;
+    quickHelp: string;
+  };
+  cities: Record<string, string>;
+  regions: Record<RegionId, string>;
+  campaign: {
+    coins: (n: number) => string;
+    citiesOwned: (owned: number, total: number) => string;
+    rosterCount: (n: number, max: number) => string;
+    setupHeading: string;
+    startCity: string;
+    rules: string;
+    start: string;
+    mapHeading: string;
+    mapLabel: string;
+    cityLabel: (city: string, owner: 'you' | 'cpu', canAttack: boolean) => string;
+    inReach: string;
+    avgStars: (stars: string) => string;
+    market: string;
+    roster: string;
+    quit: string;
+    quitConfirm: string;
+    attack: (city: string) => string;
+    pickTarget: string;
+    attackHeading: (city: string) => string;
+    cityLineup: (city: string) => string;
+    backToMap: string;
+    taken: (city: string) => string;
+    holds: (city: string) => string;
+    coinsWin: (total: number, bonus: number) => string;
+    coinsLoss: (lost: number) => string;
+    grew: (n: number) => string;
+    freeRecruits: string;
+    freeHelp: string;
+    take: string;
+    tookIt: string;
+    marketHeading: string;
+    marketEmpty: string;
+    price: (n: number) => string;
+    buy: string;
+    cantAfford: string;
+    rosterFull: string;
+    rosterHeading: string;
+    release: string;
+    keepMinimum: string;
+    victory: string;
+    victoryStats: (battles: number, coins: number) => string;
+    newCampaign: string;
+  };
 };
 
 export const en: Messages = {
@@ -216,4 +273,87 @@ export const en: Messages = {
   duelList: 'Duel by duel',
   duelLine: (d) => `${d}`,
   playAgain: 'Play again',
+  continue: 'Continue',
+
+  menu: {
+    link: 'Menu',
+    campaign: 'Campaign',
+    campaignHelp: 'Take all 20 cities',
+    campaignNeedsData: 'Needs real MLB data',
+    quick: 'Quick match',
+    quickHelp: 'One battle, any two teams',
+  },
+  cities: {
+    BOS: 'Boston',
+    NYC: 'New York',
+    PHI: 'Philadelphia',
+    WAS: 'Washington',
+    ATL: 'Atlanta',
+    MIA: 'Miami',
+    HOU: 'Houston',
+    DAL: 'Dallas',
+    CHI: 'Chicago',
+    DET: 'Detroit',
+    CLE: 'Cleveland',
+    MIL: 'Milwaukee',
+    MIN: 'Minneapolis',
+    STL: 'St. Louis',
+    KC: 'Kansas City',
+    DEN: 'Denver',
+    SEA: 'Seattle',
+    SF: 'San Francisco',
+    LA: 'Los Angeles',
+    PHX: 'Phoenix',
+  },
+  regions: {
+    northeast: 'Northeast',
+    south: 'South',
+    greatLakes: 'Great Lakes',
+    heartland: 'Heartland',
+    west: 'West',
+  },
+  campaign: {
+    coins: (n) => `${n} coins`,
+    citiesOwned: (o, t) => `${o}/${t} cities`,
+    rosterCount: (n, max) => `Roster ${n}/${max}`,
+    setupHeading: 'New campaign',
+    startCity: 'Starting city',
+    rules: 'Attack cities next to yours. Wins earn coins to buy players from cities you take. Computer cities get stronger after every battle.',
+    start: 'Start campaign',
+    mapHeading: 'Campaign',
+    mapLabel: 'Map of the 20 cities',
+    cityLabel: (city, owner, can) => `${city}, ${owner === 'you' ? 'yours' : 'computer'}${can ? ', can attack' : ''}`,
+    inReach: 'Cities in reach',
+    avgStars: (s) => `lineup ${s}★ average`,
+    market: 'Market',
+    roster: 'Roster',
+    quit: 'Quit campaign',
+    quitConfirm: 'Tap again to quit',
+    attack: (city) => `Attack ${city}`,
+    pickTarget: 'Pick a city to attack',
+    attackHeading: (city) => `Attack ${city}`,
+    cityLineup: (city) => `${city} lineup`,
+    backToMap: 'Map',
+    taken: (city) => `${city} taken`,
+    holds: (city) => `${city} holds`,
+    coinsWin: (total, bonus) => `+${total} coins: win ${total - bonus}, margin bonus +${bonus}`,
+    coinsLoss: (lost) => `−${lost} coins`,
+    grew: (n) => `${n} computer cit${n === 1 ? 'y' : 'ies'} got stronger`,
+    freeRecruits: 'Free recruits',
+    freeHelp: 'These pitchers gave up a home run to you. Take any of them for free.',
+    take: 'Take',
+    tookIt: 'Taken',
+    marketHeading: 'Market',
+    marketEmpty: 'No players yet. Take a city to fill the market.',
+    price: (n) => `${n} coins`,
+    buy: 'Buy',
+    cantAfford: 'Not enough coins',
+    rosterFull: 'Roster full',
+    rosterHeading: 'Roster',
+    release: 'Release',
+    keepMinimum: 'Keep 5 batters and 3 pitchers',
+    victory: 'All 20 cities are yours',
+    victoryStats: (b, c) => `${b} battles played · ${c} coins left`,
+    newCampaign: 'New campaign',
+  },
 };

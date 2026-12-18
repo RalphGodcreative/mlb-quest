@@ -1,15 +1,18 @@
 // Balance report: plays many computer-vs-computer matches (BATTLE_SPEC sections 10 and 12).
 //   npm run simulate -- [--n 10000] [--level 1|2] [--seed 1]
+// Campaign report (CONQUEST_SPEC): a computer player plays whole campaigns.
+//   npm run simulate -- --campaign [--n 20] [--level 1|2] [--seed 1]
 import { pathToFileURL } from 'node:url';
 import type { AiLevel } from '../src/engine/ai';
 import { CONFIG } from '../src/engine/config';
 import { BATTER_POWERS, PITCHER_POWERS, type PlayerFile, type PowerCode, type Side } from '../src/engine/types';
 import { defaultLineup, loadPlayers, teamCodes } from './lib/players';
+import { CAMPAIGN_START_CITIES, runCampaign } from './lib/campaign-bot';
 import { runMatches } from './lib/run';
 import { TEST_LEAGUE, testTeam, type Tier } from './lib/synthetic';
 
 /** `file` is the player data for section 5; by default the game's active data. */
-export type SimOptions = { n: number; level: AiLevel; seed: number; file?: PlayerFile };
+export type SimOptions = { n: number; level: AiLevel; seed: number; file?: PlayerFile; campaign?: boolean };
 
 const POWER_NAMES: Record<PowerCode, string> = {
   MOONSHOT: 'Moonshot',
@@ -140,23 +143,74 @@ export function simulate(options: SimOptions, print: (line: string) => void): vo
   print(`Done in ${((Date.now() - started) / 1000).toFixed(1)} s.`);
 }
 
+/** Whole campaigns with a computer player on your side (CONQUEST_SPEC). */
+export function simulateCampaign(options: SimOptions, print: (line: string) => void): void {
+  const { n, level, seed } = options;
+  const started = Date.now();
+  const file = options.file ?? loadPlayers();
+  const max = CONFIG.simulation.campaignMaxBattles;
+  print(`Campaign report: ${n} campaigns, computer level ${level} on both sides, seed ${seed}`);
+  print('Your side attacks the weakest city in reach, takes every free pitcher, and buys');
+  print('the best player it can afford who would make its lineup. Start cities take turns.');
+  const runs = Array.from({ length: n }, (_, i) =>
+    runCampaign(file, seed + i, level, CAMPAIGN_START_CITIES[i % CAMPAIGN_START_CITIES.length]!, max),
+  );
+  const won = runs.filter((r) => r.won);
+  const battles = won.map((r) => r.battles).sort((a, b) => a - b);
+  const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
+  print('');
+  print(`Campaigns won within ${max} battles: ${won.length} of ${n}`);
+  if (battles.length) {
+    print(`Battles to win: average ${avg(battles).toFixed(1)}, median ${battles[Math.floor(battles.length / 2)]}, fewest ${battles[0]}, most ${battles.at(-1)}`);
+  }
+  print(`Coins per campaign: earned ${avg(runs.map((r) => r.coinsEarned)).toFixed(0)}, spent ${avg(runs.map((r) => r.coinsSpent)).toFixed(0)}`);
+  print(`Free recruits per campaign: ${avg(runs.map((r) => r.freeRecruits)).toFixed(1)}`);
+  print('');
+  print('Win rate by cities owned when attacking:');
+  const buckets = [[1, 5], [6, 10], [11, 15], [16, 19]] as const;
+  for (const [lo, hi] of buckets) {
+    let played = 0;
+    let wins = 0;
+    for (const r of runs) {
+      let owned = 1;
+      for (const w of r.results) {
+        if (owned >= lo && owned <= hi) {
+          played++;
+          wins += w;
+        }
+        owned += w;
+      }
+    }
+    print(`   ${`${lo}-${hi}`.padEnd(6)} ${played ? pct(wins / played) : '-'.padEnd(5)}   (${played} battles)`);
+  }
+  print('');
+  print(`Done in ${((Date.now() - started) / 1000).toFixed(1)} s.`);
+}
+
 export function parseArgs(argv: string[]): SimOptions {
   const options: SimOptions = { n: CONFIG.simulation.defaultMatches, level: 1, seed: 1 };
+  let nGiven = false;
   for (let i = 0; i < argv.length; i++) {
     const [flag, value] = [argv[i], argv[i + 1]];
     const num = Number(value);
-    if (flag === '--n' && Number.isInteger(num) && num > 0) options.n = num;
+    if (flag === '--campaign') {
+      options.campaign = true;
+      continue;
+    }
+    if (flag === '--n' && Number.isInteger(num) && num > 0) (options.n = num), (nGiven = true);
     else if (flag === '--level' && (num === 1 || num === 2)) options.level = num;
     else if (flag === '--seed' && Number.isInteger(num)) options.seed = num;
-    else throw new Error(`Unknown or invalid option: ${flag} ${value ?? ''}\nUsage: npm run simulate -- [--n 10000] [--level 1|2] [--seed 1]`);
+    else throw new Error(`Unknown or invalid option: ${flag} ${value ?? ''}\nUsage: npm run simulate -- [--campaign] [--n 10000] [--level 1|2] [--seed 1]`);
     i++;
   }
+  if (options.campaign && !nGiven) options.n = CONFIG.simulation.defaultCampaigns;
   return options;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    simulate(parseArgs(process.argv.slice(2)), (line) => console.log(line));
+    const options = parseArgs(process.argv.slice(2));
+    (options.campaign ? simulateCampaign : simulate)(options, (line) => console.log(line));
   } catch (e) {
     console.error(e instanceof Error ? e.message : e);
     process.exit(1);

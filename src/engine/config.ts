@@ -1,4 +1,4 @@
-// Every tunable number for the battle (BATTLE_SPEC sections 5-9) and data checks.
+// Every tunable number for the battle (BATTLE_SPEC sections 5-9), the campaign (CONQUEST_SPEC) and data checks.
 import type { Outcome, Rates } from './types';
 
 const PLACEHOLDER_RATES: Rates = {
@@ -70,6 +70,24 @@ export const CONFIG = {
     level1PowerChance: 0.2,
   },
 
+  /** Campaign (CONQUEST_SPEC). */
+  campaign: {
+    /** Section 3. Each city's team size. */
+    cityBatters: 8,
+    cityPitchers: 5,
+    /** Section 4. */
+    startCoins: 0,
+    /** Section 6. */
+    winCoins: 10,
+    marginBonusPerPoint: 1,
+    marginBonusMax: 10,
+    lossCoins: 5,
+    /** Section 7. Market price by stars. */
+    prices: { 1: 5, 2: 10, 3: 20, 4: 35, 5: 60 },
+    /** Section 10. */
+    rosterMax: 26,
+  },
+
   /**
    * Made-up test teams for the balance report (BATTLE_SPEC section 10).
    * Quality 1 = league average. A batter's rates are scaled by quality^exponent
@@ -83,6 +101,9 @@ export const CONFIG = {
     /** Same team, 3 energy short. */
     shortEnergies: [3, 2, 2],
     defaultMatches: 10_000,
+    /** Campaign report: campaigns per run, and battles before a campaign counts as stuck. */
+    defaultCampaigns: 20,
+    campaignMaxBattles: 300,
   },
 
   /** Building real player data (TECH_SPEC section 5). */

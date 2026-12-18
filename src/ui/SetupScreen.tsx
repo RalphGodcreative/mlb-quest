@@ -3,95 +3,17 @@ import { useMemo, useState } from 'react';
 import type { AiLevel } from '../engine/ai';
 import { CONFIG } from '../engine/config';
 import { byStars, defaultLineup, teamCodes, teamPlayers } from '../engine/lineup';
-import type { Batter, Pitcher, Side } from '../engine/types';
+import type { Side } from '../engine/types';
 import { useGame, useText } from './context';
 import { dataLabel } from './data-label';
-import { EnergyBars, Splits, Stars, useRoleLine } from './parts';
-
-function Choice<T extends string | number>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: { value: T; label: string; help?: string }[];
-  onChange: (v: T) => void;
-}) {
-  return (
-    <fieldset className="choice">
-      <legend className="section-label">{label}</legend>
-      <div className="choice-row">
-        {options.map((o) => (
-          <button
-            key={String(o.value)}
-            type="button"
-            className={o.value === value ? 'choice-btn on' : 'choice-btn'}
-            aria-pressed={o.value === value}
-            onClick={() => onChange(o.value)}
-          >
-            <span className="choice-main">{o.label}</span>
-            {o.help && <span className="choice-help">{o.help}</span>}
-          </button>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
-function PickList<T extends Batter | Pitcher>({
-  label,
-  cards,
-  picked,
-  need,
-  onToggle,
-}: {
-  label: string;
-  cards: T[];
-  picked: string[];
-  need: number;
-  onToggle: (id: string) => void;
-}) {
-  const roleLine = useRoleLine();
-  const full = picked.length >= need;
-  return (
-    <section>
-      <h3 className="section-label">{label}</h3>
-      <ul className="rows">
-        {cards.map((c) => {
-          const on = picked.includes(c.id);
-          return (
-            <li key={c.id}>
-              <button
-                type="button"
-                className={on ? 'row row-btn selected' : 'row row-btn'}
-                aria-pressed={on}
-                disabled={!on && full}
-                onClick={() => onToggle(c.id)}
-              >
-                <span className="row-main">
-                  <span className="row-name">{c.name.en}</span>
-                  <span className="row-sub">{roleLine(c)}</span>
-                </span>
-                <span className="row-side">
-                  <Stars n={c.stars} />
-                  {c.kind === 'pitcher' ? <EnergyBars left={c.energy} max={c.energy} /> : <Splits card={c} />}
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
+import { Choice, PickList } from './pickers';
 
 export function SetupScreen() {
   const t = useText();
   const file = useGame((s) => s.file);
   const last = useGame((s) => s.settings);
   const start = useGame((s) => s.start);
+  const openMenu = useGame((s) => s.openMenu);
   const codes = useMemo(() => teamCodes(file), [file]);
 
   const [you, setYou] = useState<Side>(last?.you ?? 'attacker');
@@ -141,7 +63,12 @@ export function SetupScreen() {
   return (
     <div className="screen">
       <header className="scorebar">
-        <h1 className="title">{t.title}</h1>
+        <div className="bar-head">
+          <h1 className="title">{t.title}</h1>
+          <button type="button" className="bar-link" onClick={openMenu}>
+            {t.menu.link}
+          </button>
+        </div>
         <p className="title-sub">{t.setup.heading}</p>
       </header>
       <main className="content">

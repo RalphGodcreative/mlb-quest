@@ -1,6 +1,8 @@
 # Screen Spec
 
-Version 1, 2026-12-17. How the game looks. Rules are in `BATTLE_SPEC.md`, tech rules in `TECH_SPEC.md` (section 8 applies to every screen).
+Version 2, 2026-12-18. How the game looks. Rules are in `BATTLE_SPEC.md` and `CONQUEST_SPEC.md`, tech rules in `TECH_SPEC.md` (section 8 applies to every screen).
+
+**Changed from version 1:** section 6 adds the start menu and the campaign screens.
 
 Chosen design: **C · Broadcast**, from the style options canvas (https://claude.ai/artifact/2vz21HVBg27TryrR4NsLbb, private). Its two screens, "pick a card" and "flip & result", are the reference for everything below.
 
@@ -65,3 +67,21 @@ Top to bottom, on a 360–430 px wide phone:
   - The red **PLAY AGAIN** button, which goes back to setup with the last choices kept.
 - **Odds preview number:** always the batting side's expected points, after any after-roll superpower.
 - **Order of choices:** you play face down first, then the computer chooses from its limited view, so its choice never depends on yours. Reloading the page ends the match (no saved games yet).
+
+## 6. Start menu and campaign screens (step 6, same look)
+
+Every campaign screen has the navy title bar. The map, market and roster bars show **coins**, **cities owned** ("7/20") and **roster** ("15/26").
+
+- **Start menu:** the title, then two tiles: **Campaign** ("Take all 20 cities") and **Quick match** ("One battle, any two teams"). With the sample players, the Campaign tile is disabled and says "Needs real MLB data". The data label and "Not affiliated" notice at the bottom. The quick match setup gets a "Menu" link in its title bar.
+- **Campaign setup:** computer level (the same two tiles as the match setup), your starting city (a drop-down grouped by region), a one-line rules summary, and the red **START CAMPAIGN** button.
+- **Map:**
+  - An SVG map: border lines in `line` grey; each city a dot with its code. Your cities are yellow, computer cities navy, and cities you can attack have a red ring. Owner is also in each dot's label ("Denver, computer, can attack"), never color alone. No state outlines.
+  - Below it, **Cities in reach**: one row per city you can attack, with its region and its lineup's average stars. Tapping a dot or a row selects it (yellow edge).
+  - Links to **Market** and **Roster**, and a **Quit campaign** link that asks a second tap ("Tap again to quit") before going to the start menu.
+  - Action bar: the red **ATTACK <CITY>** button, disabled until a city is selected.
+- **Attack lineup:** the city's 5 batters and 3 pitchers as a strip (the opponent strip from section 2), then your roster as the match setup's lineup list, with "Most stars". **PLAY BALL** starts the battle; a "Map" link goes back.
+- **Battle:** the battle screens from sections 2 and 3. The score bar shows your home city code and the city you attack. The final score's button says **CONTINUE**.
+- **After the battle:** a navy bar with "<City> taken" or "<City> holds", then lines for coins ("+15 coins: win 10, margin +5" or "−5 coins"), and "N computer cities got stronger". If pitchers are free (CONQUEST_SPEC section 8), a **Free recruits** list with a **TAKE** button on each row. **CONTINUE** goes to the map, or to the victory screen after the 20th city.
+- **Market:** players sorted by stars, then name, each row with its price and a **BUY** button. BUY is disabled when you can't afford him or the roster is full, and the row says why.
+- **Roster:** your players, batters then pitchers, sorted by stars, each with a **RELEASE** button. It is disabled when releasing would leave fewer than 5 batters or 3 pitchers.
+- **Victory:** "All 20 cities are yours" in big yellow letters, the number of battles played and coins left, and a **NEW CAMPAIGN** button to the start menu.

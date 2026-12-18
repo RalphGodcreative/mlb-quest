@@ -10,6 +10,10 @@ afterEach(cleanup);
 
 const fixed = (x: number) => () => x;
 
+function quickMatch() {
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(t.menu.quick) }));
+}
+
 function yourCards() {
   return within(screen.getByRole('region', { name: new RegExp(`${t.yourBatters}|${t.yourPitchers}`) }));
 }
@@ -17,7 +21,8 @@ function yourCards() {
 /** Play every duel with the first card in the list; returns how many duels were played. */
 function playToEnd(opts: { attachPower?: boolean } = {}): number {
   let duels = 0;
-  while (!screen.queryByRole('button', { name: t.playAgain })) {
+  const done = () => screen.queryByRole('button', { name: t.playAgain }) ?? screen.queryByRole('button', { name: t.continue });
+  while (!done()) {
     const rows = yourCards().getAllByRole('button');
     fireEvent.click(rows[0]!);
     expect(rows[0]).toHaveProperty('ariaPressed', 'true');
@@ -35,6 +40,7 @@ function playToEnd(opts: { attachPower?: boolean } = {}): number {
 describe('battle screens', () => {
   it('plays a full match as the attacker against level 2', () => {
     render(<App file={SAMPLE} random={fixed(0.42)} />);
+    quickMatch();
     fireEvent.click(screen.getByRole('button', { name: t.setup.start }));
     expect(playToEnd({ attachPower: true })).toBe(20);
 
@@ -50,6 +56,7 @@ describe('battle screens', () => {
 
   it('plays a full match as the defender, then returns to setup', () => {
     render(<App file={SAMPLE} random={fixed(0.07)} />);
+    quickMatch();
     fireEvent.click(screen.getByRole('button', { name: new RegExp(t.sides.defender) }));
     fireEvent.click(screen.getByRole('button', { name: new RegExp(t.setup.levels[1]) }));
     fireEvent.click(screen.getByRole('button', { name: t.setup.start }));
@@ -63,6 +70,7 @@ describe('battle screens', () => {
 
   it('needs exactly 5 batters and 3 pitchers to start', () => {
     render(<App file={SAMPLE} />);
+    quickMatch();
     const start = screen.getByRole('button', { name: t.setup.start });
     const batters = within(screen.getByText(t.setup.batters(5, 5)).closest('section')!);
     const picked = batters.getAllByRole('button', { pressed: true });
@@ -75,6 +83,7 @@ describe('battle screens', () => {
 
   it('shows the odds preview and the superpower checkbox only for a 5-star card', () => {
     render(<App file={SAMPLE} random={fixed(0.3)} />);
+    quickMatch();
     fireEvent.click(screen.getByRole('button', { name: t.setup.start }));
     const rows = yourCards().getAllByRole('button');
     // HAR's first batter by stars is the 5-star Moonshot hitter.
