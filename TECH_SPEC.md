@@ -1,6 +1,6 @@
 # Tech Spec
 
-Version 3, 2026-12-17. Covers how the game is built, tested and published. Battle rules are in `BATTLE_SPEC.md`. If the two disagree about a game rule, `BATTLE_SPEC.md` wins.
+Version 3, 2026-12-17. Covers how the game is built, tested and published. Battle rules are in `BATTLE_SPEC.md`, and campaign rules in `CONQUEST_SPEC.md`. If this spec disagrees with either about a game rule, the game spec wins.
 
 **Changed from version 2:** the first version is in English only. Traditional Chinese comes later.
 
@@ -262,11 +262,7 @@ Do not install Firebase or write placeholder code for it yet. The expected plan:
 | 3 | Fetch script and build-time data | The build saves real players, and a terminal match uses them |
 | 4 | Publishing to GitHub Pages | A simple page is live and shows the season and fetch date |
 | 5 | Battle screen | A full match with real players works on a phone |
-| 6 | Conquest map and recruiting | Needs its own spec first |
+| 6 | Conquest map and recruiting (`CONQUEST_SPEC.md`) | A full campaign can be played to victory on a phone |
 | 7 | Firebase | Needs its own plan first |
 
 Finish and review each step before starting the next.
-
-## 12. Still open
-
-- Conquest map and recruiting rules
