@@ -118,8 +118,18 @@ export type Messages = {
     mapHeading: string;
     mapLabel: string;
     cityLabel: (city: string, owner: 'you' | 'cpu', canAttack: boolean) => string;
+    citiesTaken: (owned: number, total: number) => string;
+    rosterSize: (n: number, max: number) => string;
     inReach: string;
+    reachCount: (n: number) => string;
+    tapCity: string;
+    attackFrom: (cities: string[]) => string;
+    previousCity: string;
+    nextCity: string;
+    bestBatter: string;
+    bestPitcher: string;
     avgStars: (stars: string) => string;
+    average: string;
     market: string;
     roster: string;
     quit: string;
@@ -323,8 +333,19 @@ export const en: Messages = {
     mapHeading: 'Campaign',
     mapLabel: 'Map of the 20 cities',
     cityLabel: (city, owner, can) => `${city}, ${owner === 'you' ? 'yours' : 'computer'}${can ? ', can attack' : ''}`,
+    citiesTaken: (o, t) => `${o} of ${t} cities`,
+    rosterSize: (n, max) => `${n}/${max}`,
     inReach: 'Cities in reach',
-    avgStars: (s) => `lineup ${s}★ average`,
+    reachCount: (n) => `${n} in reach`,
+    tapCity: 'Tap a red city',
+    // Two names fit in the banner; the map shows every route.
+    attackFrom: (cities) => `From ${cities.slice(0, 2).join(', ')}${cities.length > 2 ? ` +${cities.length - 2}` : ''}`,
+    previousCity: 'Previous city in reach',
+    nextCity: 'Next city in reach',
+    bestBatter: 'Best bat',
+    bestPitcher: 'Best arm',
+    avgStars: (s) => `${s}★`,
+    average: 'average',
     market: 'Market',
     roster: 'Roster',
     quit: 'Quit campaign',

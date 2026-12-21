@@ -69,7 +69,8 @@ export type GameStore = {
   // Campaign
   openCampaignSetup(): void;
   startCampaign(level: AiLevel, startCity: string): void;
-  chooseTarget(city: string): void;
+  /** Picks a city to attack, or null for none. */
+  chooseTarget(city: string | null): void;
   show(screen: 'map' | 'attack' | 'market' | 'roster'): void;
   attack(lineup: Team): void;
   takeFree(id: string): void;

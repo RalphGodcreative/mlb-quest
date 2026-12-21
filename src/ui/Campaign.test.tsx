@@ -8,6 +8,8 @@ import { CITIES, REGION_IDS, REGION_TEAMS } from '../engine/map';
 import { campaignFile, SAMPLE } from '../engine/test-helpers';
 import { en as t } from '../i18n/en';
 import { App } from './App';
+import { LANDMARKS } from './campaign/landmarks';
+import { MAP_POS } from './campaign/map-layout';
 import { createGameStore } from './store';
 
 afterEach(cleanup);
@@ -48,15 +50,18 @@ describe('campaign screens', () => {
     startCampaign('SEA');
 
     // Seattle borders San Francisco, Denver and Minneapolis.
-    const reach = within(screen.getByRole('region', { name: t.campaign.inReach }));
-    expect(reach.getAllByRole('button').map((b) => b.textContent)).toEqual(
-      expect.arrayContaining([expect.stringContaining(t.cities.SF!), expect.stringContaining(t.cities.DEN!)]),
-    );
+    const cityButton = (id: string) => screen.queryByRole('button', { name: t.campaign.cityLabel(t.cities[id]!, 'cpu', true) });
+    expect(CITIES.filter((c) => cityButton(c.id)).map((c) => c.id).sort()).toEqual(['DEN', 'MIN', 'SF']);
+    expect(screen.getByRole('img', { name: t.campaign.cityLabel(t.cities.BOS!, 'cpu', false) })).toBeTruthy();
+    const banner = within(screen.getByRole('region', { name: t.campaign.inReach }));
+    expect(banner.getByText(t.campaign.reachCount(3))).toBeTruthy();
     expect(button(t.campaign.pickTarget)).toHaveProperty('disabled', true);
-    expect(screen.getByRole('button', { name: t.campaign.cityLabel(t.cities.SF!, 'cpu', true) })).toBeTruthy();
     expect(screen.getByRole('img', { name: t.campaign.cityLabel(t.cities.SEA!, 'you', false) })).toBeTruthy();
 
-    fireEvent.click(reach.getByRole('button', { name: new RegExp(t.cities.SF!) }));
+    fireEvent.click(cityButton('SF')!);
+    expect(banner.getByText(t.cities.SF!)).toBeTruthy();
+    expect(banner.getByText(t.campaign.attackFrom([t.cities.SEA!]))).toBeTruthy();
+    expect(banner.getByText(t.campaign.bestBatter)).toBeTruthy();
     fireEvent.click(button(t.campaign.attack(t.cities.SF!)));
     expect(screen.getByText(t.campaign.cityLineup(t.cities.SF!))).toBeTruthy();
     fireEvent.click(button(t.setup.start));
@@ -70,6 +75,32 @@ describe('campaign screens', () => {
     for (const take of screen.queryAllByRole('button', { name: t.campaign.take })) fireEvent.click(take);
     fireEvent.click(button(t.continue));
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(t.campaign.mapHeading);
+  });
+
+  it('steps through the cities in reach, and a second tap clears the choice', () => {
+    render(<App file={FILE} random={fixed(0.42)} />);
+    startCampaign('SEA');
+    const picked = () => CITIES.filter((c) => screen.queryByRole('button', { name: t.campaign.attack(t.cities[c.id]!) })).map((c) => c.id);
+
+    // In map table order: Minneapolis, Denver, San Francisco, then around again.
+    const seen = [1, 2, 3, 4].flatMap(() => {
+      fireEvent.click(button(t.campaign.nextCity));
+      return picked();
+    });
+    expect(seen).toEqual(['MIN', 'DEN', 'SF', 'MIN']);
+    fireEvent.click(button(t.campaign.previousCity));
+    expect(picked()).toEqual(['SF']);
+
+    fireEvent.click(button(t.campaign.cityLabel(t.cities.SF!, 'cpu', true)));
+    expect(button(t.campaign.pickTarget)).toHaveProperty('disabled', true);
+    fireEvent.click(button(t.campaign.previousCity));
+    expect(picked()).toEqual(['SF']);
+  });
+
+  it('has a place and a landmark for every city', () => {
+    const cities = CITIES.map((c) => c.id).sort();
+    expect(Object.keys(MAP_POS).sort()).toEqual(cities);
+    expect(Object.keys(LANDMARKS).sort()).toEqual(cities);
   });
 
   it('buys from the market and releases from the roster', () => {
@@ -90,7 +121,7 @@ describe('campaign screens', () => {
     });
     render(<App file={FILE} store={store} />);
 
-    fireEvent.click(button(t.campaign.market));
+    fireEvent.click(button(new RegExp(`^${t.campaign.market}`)));
     const buys = screen.getAllByRole('button', { name: new RegExp(`^${t.campaign.buy} `) });
     expect(buys).toHaveLength(13);
     fireEvent.click(buys[0]!);
@@ -100,7 +131,7 @@ describe('campaign screens', () => {
     expect(screen.getByText(t.campaign.rosterCount(14, CONFIG.campaign.rosterMax))).toBeTruthy();
 
     fireEvent.click(button(t.campaign.backToMap));
-    fireEvent.click(button(t.campaign.roster));
+    fireEvent.click(button(new RegExp(`^${t.campaign.roster}`)));
     const releases = screen.getAllByRole('button', { name: new RegExp(`^${t.campaign.release} `) });
     expect(releases).toHaveLength(14);
     fireEvent.click(releases[0]!);

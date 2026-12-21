@@ -1,8 +1,8 @@
 # Screen Spec
 
-Version 2, 2026-12-18. How the game looks. Rules are in `BATTLE_SPEC.md` and `CONQUEST_SPEC.md`, tech rules in `TECH_SPEC.md` (section 8 applies to every screen).
+Version 3, 2026-12-21. How the game looks. Rules are in `BATTLE_SPEC.md` and `CONQUEST_SPEC.md`, tech rules in `TECH_SPEC.md` (section 8 applies to every screen).
 
-**Changed from version 1:** section 6 adds the start menu and the campaign screens.
+**Changed from version 2:** the campaign map (section 6) is now an illustrated map with a landmark for each city.
 
 Chosen design: **C · Broadcast**, from the style options canvas (https://claude.ai/artifact/2vz21HVBg27TryrR4NsLbb, private). Its two screens, "pick a card" and "flip & result", are the reference for everything below.
 
@@ -70,15 +70,20 @@ Top to bottom, on a 360–430 px wide phone:
 
 ## 6. Start menu and campaign screens (step 6, same look)
 
-Every campaign screen has the navy title bar. The map, market and roster bars show **coins**, **cities owned** ("7/20") and **roster** ("15/26").
+Every campaign screen has the navy title bar. The market and roster bars show **coins**, **cities owned** ("7/20") and **roster** ("15/26"); the map's bar shows the same facts its own way.
 
 - **Start menu:** the title, then two tiles: **Campaign** ("Take all 20 cities") and **Quick match** ("One battle, any two teams"). With the sample players, the Campaign tile is disabled and says "Needs real MLB data". The data label and "Not affiliated" notice at the bottom. The quick match setup gets a "Menu" link in its title bar.
 - **Campaign setup:** computer level (the same two tiles as the match setup), your starting city (a drop-down grouped by region), a one-line rules summary, and the red **START CAMPAIGN** button.
-- **Map:**
-  - An SVG map: border lines in `line` grey; each city a dot with its code. Your cities are yellow, computer cities navy, and cities you can attack have a red ring. Owner is also in each dot's label ("Denver, computer, can attack"), never color alone. No state outlines.
-  - Below it, **Cities in reach**: one row per city you can attack, with its region and its lineup's average stars. Tapping a dot or a row selects it (yellow edge).
-  - Links to **Market** and **Roster**, and a **Quit campaign** link that asks a second tap ("Tap again to quit") before going to the start menu.
-  - Action bar: the red **ATTACK <CITY>** button, disabled until a city is selected.
+- **Map:** design "A2 · Landmarks" from the map options canvas (https://claude.ai/artifact/1618nbxRbuKP9GdVHFngyL, private).
+  - Title bar: "5 of 20 cities" under the title, and two tiles, **Market** with your coins and **Roster** with its size.
+  - An illustrated SVG map: the country's coastline (no state outlines), sea, mountains, lakes and trees. The art has its own colors; everything that carries meaning uses the tokens in section 1.
+  - Each city is a round badge with a drawing of its landmark, and its code below. Your cities are ringed yellow, cities you can attack red, and other computer cities navy and dimmed. Owner is also in each city's label ("Denver, computer, can attack"), never color alone.
+  - Borders are white lines, yellow between two of your cities. The picked city gets a white ring, and a red dashed line from each of your cities next to it.
+  - Tapping a red city picks it; tapping it again clears the choice.
+  - **Banner** below the map: the picked city's name, region, your cities next to it (two names, then "+1"), and its landmark drawn large. Arrows on both sides step through the cities in reach. With no city picked it says "5 in reach" and "Tap a red city".
+  - Below the banner: the city's best batter and pitcher with their stars, and its lineup's average stars.
+  - The red **ATTACK <CITY>** button, disabled until a city is picked. It stays at the bottom of the screen while a short phone scrolls.
+  - A **Quit campaign** link that asks a second tap ("Tap again to quit") before going to the start menu.
 - **Attack lineup:** the city's 5 batters and 3 pitchers as a strip (the opponent strip from section 2), then your roster as the match setup's lineup list, with "Most stars". **PLAY BALL** starts the battle; a "Map" link goes back.
 - **Battle:** the battle screens from sections 2 and 3. The score bar shows your home city code and the city you attack. The final score's button says **CONTINUE**.
 - **After the battle:** a navy bar with "<City> taken" or "<City> holds", then lines for coins ("+15 coins: win 10, margin +5" or "−5 coins"), and "N computer cities got stronger". If pitchers are free (CONQUEST_SPEC section 8), a **Free recruits** list with a **TAKE** button on each row. **CONTINUE** goes to the map, or to the victory screen after the 20th city.
