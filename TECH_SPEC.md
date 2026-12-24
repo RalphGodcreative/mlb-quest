@@ -2,7 +2,7 @@
 
 Version 5, 2026-12-24. Covers how the game is built, tested and published. Battle rules are in `BATTLE_SPEC.md`, and campaign rules in `CONQUEST_SPEC.md`. If this spec disagrees with either about a game rule, the game spec wins.
 
-**Changed from version 4:** step 7 redesigns the battle screens as the Diamond Board (`SCREEN_SPEC.md` version 4), before Firebase, which moves to step 8.
+**Changed from version 4:** step 7 redesigns the battle screens as the Diamond Board (`SCREEN_SPEC.md` version 4). After it, steps are no longer numbered: improvements and features come one at a time, then Firebase (section 10).
 
 **Changed from version 3:** the campaign (step 6) adds engine files, screens, tests and a simulator mode.
 
@@ -276,6 +276,5 @@ Do not install Firebase or write placeholder code for it yet. The expected plan:
 | 5 | Battle screen | A full match with real players works on a phone |
 | 6 | Conquest map and recruiting (`CONQUEST_SPEC.md`) | A full campaign can be played to victory on a phone |
 | 7 | Battle screen v2: the Diamond Board (`SCREEN_SPEC.md` sections 2 to 4) | Full matches and a campaign battle play through the new screens on a phone |
-| 8 | Firebase | Needs its own plan first |
 
-Finish and review each step before starting the next.
+The game is built. Steps are no longer numbered: from here the work is **improvements and new features**, each planned and reviewed on its own. **Firebase** (section 10) comes after them and needs its own plan first.
