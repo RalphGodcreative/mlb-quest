@@ -45,6 +45,23 @@ export function rallyChange(record: DuelRecord, rallyBefore: boolean): { change:
   return { change, switchSides: (record.duel + 1) % CONFIG.match.duelsPerHalf === 0 };
 }
 
+/**
+ * How many times in a row the batting side has reached base in this rally (the "on fire" streak).
+ * 0 when no rally is on. A flyout neither adds to it nor breaks it; an out that ends the rally,
+ * or the end of a half, resets it. Display only: the rally bonus is always +1.
+ */
+export function rallyStreak(log: DuelRecord[], rally: boolean): number {
+  if (!rally || log.length === 0) return 0;
+  const half = Math.floor(log[log.length - 1]!.duel / CONFIG.match.duelsPerHalf);
+  let n = 0;
+  for (let i = log.length - 1; i >= 0; i--) {
+    const r = log[i]!;
+    if (Math.floor(r.duel / CONFIG.match.duelsPerHalf) !== half || CONFIG.rally.ends.includes(r.result)) break;
+    if (CONFIG.rally.reachesBase.includes(r.result)) n++;
+  }
+  return n;
+}
+
 /** Points a side scored in each round. */
 export function roundScores(log: DuelRecord[], side: Side): number[] {
   return Array.from({ length: CONFIG.match.rounds }, (_, round) =>

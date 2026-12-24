@@ -10,8 +10,6 @@ export const SPOTS = {
   second: { x: 195, y: 90 },
   third: { x: 90, y: 195 },
   mound: { x: 195, y: 190 },
-  /** The rally token, beside first base. */
-  rally: { x: 336, y: 226 },
   /** Centers of the two cards. */
   plateCard: { x: 195, y: 282 },
   moundCard: { x: 195, y: 172 },

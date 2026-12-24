@@ -110,7 +110,7 @@ export function PickScreen() {
       <Scoreboard game={game} you={you} names={sideNames(settings)} duel={game.duel} />
       <main className="bt-content">
         <Bullpen game={game} cpu={cpu} rows={rows} attach={attach && powerAllowed} />
-        <Field plate={batting ? yourSpot : theirSpot} mound={batting ? theirSpot : yourSpot} rally={game.rally} />
+        <Field plate={batting ? yourSpot : theirSpot} mound={batting ? theirSpot : yourSpot} />
       </main>
       {/* The hand sits in the bottom bar, next to the button, so it never scrolls away. */}
       <div className="action-bar bt-action">

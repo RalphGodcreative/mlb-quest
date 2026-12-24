@@ -2,7 +2,7 @@
 // Plays whole matches through the screens, the way a person would.
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { scoreResult } from '../engine/battle';
+import { battingSideOf, scoreResult } from '../engine/battle';
 import { CONFIG } from '../engine/config';
 import { SAMPLE } from '../engine/test-helpers';
 import { OUTCOMES } from '../engine/types';
@@ -114,7 +114,7 @@ describe('battle screens', () => {
     expect(within(screen.getByRole('region', { name: t.cpuBatters })).getAllByText(t.board.best).length).toBeGreaterThan(0);
   });
 
-  it('draws each result on the field and shows the rally token only while a rally is on', () => {
+  it('draws each result on the field and shows the on-fire streak only while a rally is on', () => {
     render(<App file={SAMPLE} random={fixed(0.42)} />);
     quickMatch();
     fireEvent.click(screen.getByRole('button', { name: t.setup.start }));
@@ -129,11 +129,18 @@ describe('battle screens', () => {
       const result = byLabel.get(label);
       expect(result).toBeDefined();
       expect(screen.getByText(t.results[result!], { selector: '.bt-led-word' })).toBeTruthy();
-      // The token shows the rally after this duel: kept by a flyout, ended by an out or the end of a half.
+      // The streak shows the rally after this duel: kept by a flyout, ended by an out or the end of a half.
       const halfEnds = (duel + 1) % CONFIG.match.duelsPerHalf === 0;
       rally = halfEnds ? false : scoreResult(rally, result!).rally;
       if (rally) seenRally = true;
-      expect(field.queryByText(t.board.rallyToken) !== null).toBe(rally);
+      expect(screen.queryByText(t.board.onFire) !== null).toBe(rally);
+      if (rally) {
+        // You are the attacker, so you bat in the first half of each round.
+        const owner = battingSideOf(duel) === 'attacker' ? t.board.yourRally : t.board.cpuRally;
+        expect(document.querySelector('.bt-fire')!.textContent).toContain(owner);
+      }
+      // The field has no rally marker of its own.
+      expect(field.queryByText(t.board.onFire)).toBeNull();
       fireEvent.click(screen.getByRole('button', { name: duel === 19 ? t.seeFinal : t.nextDuel }));
     }
     expect(seenRally).toBe(true);

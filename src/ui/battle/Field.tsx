@@ -1,5 +1,5 @@
 // The field is the board (SCREEN_SPEC section 2.3): the batter's card sits on home plate,
-// the pitcher's on the mound, and a rally token on first base.
+// the pitcher's on the mound. The rally is shown in the scoreboard, not here: the game has no base runners.
 import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import type { Batter, Outcome, Pitcher } from '../../engine/types';
@@ -12,8 +12,8 @@ const W = FIELD_SIZE.width;
 const H = FIELD_SIZE.height;
 const at = (p: { x: number; y: number }) => ({ left: `${(p.x / W) * 100}%`, top: `${(p.y / H) * 100}%` });
 
-function Base({ x, y, on }: { x: number; y: number; on?: boolean }) {
-  return <rect x={x - 8} y={y - 8} width="16" height="16" transform={`rotate(45 ${x} ${y})`} fill={on ? '#FFC83D' : '#fff'} />;
+function Base({ x, y }: { x: number; y: number }) {
+  return <rect x={x - 8} y={y - 8} width="16" height="16" transform={`rotate(45 ${x} ${y})`} fill="#fff" />;
 }
 
 /** A card face on the field. */
@@ -65,7 +65,7 @@ export function SplitLine({ card, hands }: { card: Batter | Pitcher; hands: ('L'
   );
 }
 
-export function Field({ plate, mound, rally, result }: { plate: ReactNode; mound: ReactNode; rally: boolean; result?: Outcome }) {
+export function Field({ plate, mound, result }: { plate: ReactNode; mound: ReactNode; result?: Outcome }) {
   const t = useText();
   const path = result ? flightPath(result) : null;
   const land = result ? FLIGHT[result] : null;
@@ -82,7 +82,7 @@ export function Field({ plate, mound, rally, result }: { plate: ReactNode; mound
         <path d={`M195 280 L290 185 L195 90 L100 185 Z`} fill="#33803F" />
         <circle cx={SPOTS.mound.x} cy={SPOTS.mound.y} r="30" fill="#B5835A" />
         <path d="M195 312 L20 137 M195 312 L370 137" stroke="#fff" strokeWidth="2" opacity="0.8" />
-        <Base {...SPOTS.first} on={rally} />
+        <Base {...SPOTS.first} />
         <Base {...SPOTS.second} />
         <Base {...SPOTS.third} />
         {path && (
@@ -115,12 +115,6 @@ export function Field({ plate, mound, rally, result }: { plate: ReactNode; mound
         >
           {t.board.landing[result]}
         </motion.span>
-      )}
-      {rally && (
-        <span className="bt-rally" style={at(SPOTS.rally)}>
-          {t.board.rallyToken}
-          <span className="visually-hidden">: {t.rallyOn}</span>
-        </span>
       )}
       <div className="bt-spot" style={at(SPOTS.moundCard)} role="group" aria-label={t.board.mound}>
         {mound}

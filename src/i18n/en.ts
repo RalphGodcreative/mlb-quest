@@ -72,7 +72,11 @@ export type Messages = {
     field: string;
     plate: string;
     mound: string;
-    rallyToken: string;
+    onFire: string;
+    yourRally: string;
+    cpuRally: string;
+    streak: (n: number) => string;
+    ifOnBase: string;
     faceDown: string;
     best: string;
     lowerBetter: string;
@@ -274,7 +278,11 @@ export const en: Messages = {
     field: 'The field',
     plate: 'Home plate',
     mound: 'The mound',
-    rallyToken: 'Rally +1',
+    onFire: 'On fire',
+    yourRally: 'Your rally',
+    cpuRally: 'CPU rally',
+    streak: (n) => `\u00d7${n}`,
+    ifOnBase: '+1 if on base',
     faceDown: 'Face down',
     best: 'Best',
     lowerBetter: 'lower is better',

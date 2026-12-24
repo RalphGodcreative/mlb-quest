@@ -2,6 +2,8 @@
 
 Version 4, 2026-12-24. How the game looks. Rules are in `BATTLE_SPEC.md` and `CONQUEST_SPEC.md`, tech rules in `TECH_SPEC.md` (section 8 applies to every screen).
 
+**Rally shown as an on-fire streak (2026-12-24):** the rally moved from a token on first base to a streak in the scoreboard (section 2.1).
+
 **Changed from version 3:** the battle screens (sections 2 to 4) are now the **Diamond Board**: a card game played on a baseball field, from design "C · Diamond Board" on the battle options canvas (https://claude.ai/artifact/NsfdzRNeoFa9zqxtbcYSeY, private). The other screens keep the Broadcast look.
 
 **Changed from version 2:** the campaign map (section 6) is now an illustrated map with a landmark for each city.
@@ -33,14 +35,16 @@ Like a TV score display: a navy score bar on top, white panels on an off-white g
 
 The Diamond Board: a dark field-green page (`#14241A`), the field as the game board, and your hand of cards in the bottom bar. Top to bottom, on a 360–430 px wide phone:
 
-1. **LED scoreboard** (near-black `#0B0D10`, sticky): your team and score on the left in yellow, the computer's on the right in light red, both as two-digit LED numbers in **Bungee**. In the middle: "▲ ROUND 1" (▲ when you bat, ▼ when you pitch), five duel dots (done, now, to come) and "DUEL 2/5". The middle has an `aria-label` like "R1 · DUEL 2/5, you bat". Below: your superpower status and the computer's.
+1. **LED scoreboard** (near-black `#0B0D10`, sticky): your team and score on the left in yellow, the computer's on the right in light red, both as two-digit LED numbers in **Bungee**. In the middle: "▲ ROUND 1" (▲ when you bat, ▼ when you pitch), five duel dots (done, now, to come) and "DUEL 2/5". The middle has an `aria-label` like "R1 · DUEL 2/5, you bat".
+   - **On-fire streak:** while a rally is on, a glowing red-orange strip under the scores: a flickering flame, **"ON FIRE"**, whose rally it is ("YOUR RALLY" or "CPU RALLY", the computer's strip a darker rust) with the streak ("×3": on-base results in a row this half; a flyout keeps it, it does not add), and "+1 IF ON BASE". The count pops when it grows. It is gone when no rally is on. The streak is display only: the bonus is always +1 (BATTLE_SPEC section 7).
+   - Below: your superpower status and the computer's.
 2. **Bullpen** (navy): the computer's cards for this duel (pitchers when you bat, its unused batters when you pitch) as chips in one row, scrolling sideways when there are more than fit. Each chip: name, role or position, hand, stars, energy bars for pitchers (`aria-label` "Energy 3 of 4"), and the superpower for 5-star players. A "● CHOOSING" label while the computer picks.
    - Once you select a card, each chip shows the **odds preview**: the expected points as a big LED number, and "+Power 1.71" when your superpower can be attached. The best matchup for you (highest when you bat, lowest when you pitch) gets a yellow edge **and** a "BEST" tag. A line above says whose points they are ("lower is better" when you pitch). Tired pitchers get a "Tired" tag.
 3. **The field:** an SVG baseball field (grass stripes, dirt diamond, bases, foul lines, outfield wall). The batter's card sits on **home plate**, the pitcher's on the **mound**:
    - Your selected card, face up with a yellow edge: who and role ("YOU · BATS"), name, stars, role line, and AVG/OPS against left and right. With nothing selected, a dashed "Pick a card" slot.
    - The computer's spot holds a face-down card (navy stripes, a yellow "?", "Choosing").
    - When you bat, your card is on the plate and theirs on the mound; when you pitch, the other way round.
-   - The **rally** is a yellow "RALLY +1" token beside first base, with first base lit, shown only while a rally is on. It is a marker only: the game has no base runners.
+   - The field shows no rally and no base runners: the game has none. The rally is the scoreboard's on-fire streak.
    - The two spots are labelled "Home plate" and "The mound" for screen readers.
 4. **Bottom bar** (fixed, near-black), so your cards and the button never scroll away:
    - **Your hand:** one card per card you can play (batters not yet used this round, or your pitchers), as real buttons in a row. A card shows position or role, stars, name, hand, energy for pitchers, and the superpower for 5-star players. The selected card lifts and gets a yellow edge.
@@ -63,7 +67,7 @@ The Diamond Board: a dark field-green page (`#14241A`), the field as the game bo
      | Home run | Over the wall |
      | Strikeout, walk, hit by pitch | No flight |
 
-   - The field's `aria-label` says the result in words ("Double: the ball lands in the gap"). The rally token shows the rally *after* this duel.
+   - The field's `aria-label` says the result in words ("Double: the ball lands in the gap"). The scoreboard's on-fire streak shows the rally *after* this duel.
 3. **LED result board:** the chain when a superpower changed the result ("Groundout → Free Pass →"), the final result in big yellow LED letters, the breakdown ("Walk +1 · rally +1 · rally goes on"), and the points ("+2 FOR YOU").
 4. **Final odds:** all nine results as bars with percentages. The rolled result is tagged **ROLLED** and the final result **RESULT** in words, never by color alone.
 5. **NEXT DUEL** button in the bottom bar.
@@ -71,8 +75,9 @@ The Diamond Board: a dark field-green page (`#14241A`), the field as the game bo
 ## 4. Motion
 
 - Bullpen chips and your hand slide in about 12–20 px with a fade, one after another. The selected card lifts 8 px.
+- The on-fire flame flickers; the strip slides in when a rally starts, and its count pops when it grows.
 - At the flip, the card that was face down **turns over** (a 3D turn of about 0.5 s); your own card just fades in. Then the ball's flight draws itself, the landing mark appears, and the result board rises in.
-- With reduced motion turned on, everything appears in place with a short fade only: no turn, no flight drawing, no lift (TECH_SPEC section 8).
+- With reduced motion turned on, everything appears in place with a short fade only: no turn, no flight drawing, no lift, no flicker (TECH_SPEC section 8).
 
 ## 5. Other screens (built in step 5, same look)
 

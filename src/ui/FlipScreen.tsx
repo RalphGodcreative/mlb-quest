@@ -68,8 +68,7 @@ export function FlipScreen() {
       <Scoreboard game={game} you={you} names={sideNames(settings)} duel={r.duel} />
       <main className="bt-content">
         <h2 className="bt-label">{t.flipHeading(r.duel + 1)}</h2>
-        {/* After the duel, so a rally the result started or kept shows on first base. */}
-        <Field plate={plate} mound={mound} rally={game.rally} result={r.result} />
+        <Field plate={plate} mound={mound} result={r.result} />
 
         <motion.section
           className="bt-led"

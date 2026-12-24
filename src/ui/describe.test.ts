@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { DuelRecord, Outcome } from '../engine/types';
 import { player, sampleTeam } from '../engine/test-helpers';
-import { fmtRate, pct, powerStatus, rallyChange, roundScores, sideNames, signed } from './describe';
+import { fmtRate, pct, powerStatus, rallyChange, rallyStreak, roundScores, sideNames, signed } from './describe';
 
 const rec = (duel: number, result: Outcome, extra: Partial<DuelRecord> = {}): DuelRecord =>
   ({ duel, round: duel < 10 ? 0 : 1, battingSide: 'attacker', result, rolled: result, points: 0, ...extra }) as DuelRecord;
@@ -47,5 +47,19 @@ describe('screen helpers', () => {
 
   it('names each side by team', () => {
     expect(sideNames({ you: 'defender', yourTeam: 'NYY', cpuTeam: 'BOS' })).toEqual({ attacker: 'BOS', defender: 'NYY' });
+  });
+
+  it('counts the rally streak: on-base results in a row this half', () => {
+    expect(rallyStreak([], false)).toBe(0);
+    expect(rallyStreak([rec(0, '1B')], true)).toBe(1);
+    // A flyout keeps the streak but doesn't add to it.
+    expect(rallyStreak([rec(0, '1B'), rec(1, 'FO'), rec(2, 'BB'), rec(3, 'HR')], true)).toBe(3);
+    // A groundout or strikeout ends the rally; a new one counts from there.
+    expect(rallyStreak([rec(0, '2B'), rec(1, 'HR'), rec(2, 'K'), rec(3, 'HBP')], true)).toBe(1);
+    expect(rallyStreak([rec(0, '2B'), rec(1, 'GO'), rec(2, '1B'), rec(3, '3B')], true)).toBe(2);
+    // The last half's hits don't carry over.
+    expect(rallyStreak([rec(3, '1B'), rec(4, '1B'), rec(5, 'BB')], true)).toBe(1);
+    // No rally, no streak.
+    expect(rallyStreak([rec(0, '1B'), rec(1, 'K')], false)).toBe(0);
   });
 });
