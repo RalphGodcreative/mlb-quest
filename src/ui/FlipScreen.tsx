@@ -1,15 +1,16 @@
-// Battle screen, flip and result (SCREEN_SPEC section 3).
+// Battle screen, flip and result (SCREEN_SPEC section 3): both cards face up on the field,
+// the ball's flight, the LED result board and the final odds.
 import { motion } from 'motion/react';
 import { CONFIG } from '../engine/config';
 import { isOver, otherSide } from '../engine/battle';
-import { OUTCOMES, type Batter, type Pitcher, type Side } from '../engine/types';
+import { OUTCOMES, type Side } from '../engine/types';
+import { Field, FieldCard, SplitLine } from './battle/Field';
+import { Scoreboard } from './battle/Scoreboard';
 import { useGame, useText } from './context';
 import { pct, rallyChange, sideNames, signed } from './describe';
-import { ScoreBar, SlideIn, useRoleLine } from './parts';
 
 export function FlipScreen() {
   const t = useText();
-  const roleLine = useRoleLine();
   const game = useGame((s) => s.game)!;
   const before = useGame((s) => s.before)!;
   const settings = useGame((s) => s.settings)!;
@@ -21,28 +22,19 @@ export function FlipScreen() {
   const batter = game.teams[batSide].batters.find((b) => b.id === r.batterId)!;
   const pitcher = game.teams[pitchSide].pitchers.find((p) => p.id === r.pitcherId)!;
   const who = (side: Side) => (side === you ? t.you : t.cpu);
+  const batterSide = batter.bats === 'S' ? (pitcher.throws === 'L' ? 'R' : 'L') : batter.bats;
 
   const powerNote = (side: Side) => {
     const p = r.powers[side];
     if (!p) return null;
-    return <span className="tag tag-power">{r.cancelled ? t.powersCancel : t.powerUsed(t.powers[p])}</span>;
+    return <span className="bt-power">◆ {r.cancelled ? t.powersCancel : t.powerUsed(t.powers[p])}</span>;
   };
 
-  const matchupRow = (card: Batter | Pitcher, side: Side, label: string, edge: string, index: number) => (
-    <SlideIn index={index} className={`row ${edge}`}>
-      <span className="row-main">
-        <span className="row-sub">
-          {who(side)} · {label}
-        </span>
-        <span className="row-name">{card.name.en}</span>
-        <span className="row-sub">{roleLine(card)}</span>
-      </span>
-      <span className="row-side">
-        {powerNote(side)}
-        {card.kind === 'pitcher' && r.tired && <span className="tag tag-muted">{t.tired}</span>}
-      </span>
-    </SlideIn>
-  );
+  // The card of whoever was waiting face down turns over; with reduced motion Motion keeps only the fade.
+  const flipIn = (side: Side) =>
+    side === you
+      ? { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.3 } }
+      : { initial: { opacity: 0, rotateY: 90 }, animate: { opacity: 1, rotateY: 0 }, transition: { duration: 0.5, ease: 'easeOut' as const } };
 
   const maxOdds = Math.max(...OUTCOMES.map((o) => r.odds[o]));
   const { change, switchSides } = rallyChange(r, before.rally);
@@ -55,64 +47,79 @@ export function FlipScreen() {
   else if (before.rally) breakdown.push(t.rallyUnchanged);
   if (switchSides) breakdown.push(t.sidesSwitch);
 
+  const plate = (
+    <motion.div style={{ transformPerspective: 600 }} {...flipIn(batSide)}>
+      <FieldCard card={batter} who={`${who(batSide)} · ${t.bats}`} edge="yellow" split={<SplitLine card={batter} hands={[pitcher.throws]} />}>
+        {powerNote(batSide)}
+      </FieldCard>
+    </motion.div>
+  );
+  const mound = (
+    <motion.div style={{ transformPerspective: 600 }} {...flipIn(pitchSide)}>
+      <FieldCard card={pitcher} who={`${who(pitchSide)} · ${t.pitches}`} edge="navy" split={<SplitLine card={pitcher} hands={[batterSide]} />}>
+        {powerNote(pitchSide)}
+        {r.tired && <span className="bt-tired">{t.tired}</span>}
+      </FieldCard>
+    </motion.div>
+  );
+
   return (
-    <div className="screen">
-      <ScoreBar game={game} you={you} names={sideNames(settings)} duel={r.duel} />
-      <main className="content">
-        <h2 className="section-label">{t.flipHeading(r.duel + 1)}</h2>
-        <ul className="rows">
-          {matchupRow(batter, batSide, t.bats, 'edge-yellow', 0)}
-          {matchupRow(pitcher, pitchSide, t.pitches, 'edge-navy', 1)}
-        </ul>
+    <div className="screen bt">
+      <Scoreboard game={game} you={you} names={sideNames(settings)} duel={r.duel} />
+      <main className="bt-content">
+        <h2 className="bt-label">{t.flipHeading(r.duel + 1)}</h2>
+        {/* After the duel, so a rally the result started or kept shows on first base. */}
+        <Field plate={plate} mound={mound} rally={game.rally} result={r.result} />
+
+        <motion.section
+          className="bt-led"
+          aria-live="polite"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.9 }}
+        >
+          <div className="bt-led-main">
+            {r.rolled !== r.result && afterPower && (
+              <p className="bt-led-chain">
+                {t.results[r.rolled]} → {t.powers[afterPower]} →
+              </p>
+            )}
+            <p className="bt-led-word">{t.results[r.result]}</p>
+            <p className="bt-led-break">{breakdown.join(' · ')}</p>
+          </div>
+          <p className="bt-led-pts">
+            <span className="points">{signed(r.points)}</span> <span className="bt-led-for">{t.pointsFor(who(batSide))}</span>
+          </p>
+        </motion.section>
 
         <section aria-labelledby="odds-label">
-          <h2 id="odds-label" className="section-label">
+          <h2 id="odds-label" className="bt-label">
             {t.finalOdds}
           </h2>
-          <ul className="odds">
+          <ul className="bt-odds">
             {OUTCOMES.map((o) => {
-              const tags = [o === r.rolled && t.rolledTag, o === r.result && t.resultTag].filter(Boolean);
-              const hit = o === r.result;
+              const tags = [o === r.rolled && t.rolledTag, o === r.result && t.resultTag].filter(Boolean) as string[];
               return (
-                <li key={o} className={hit ? 'odds-row hit' : 'odds-row'}>
-                  <span className="odds-name">
+                <li key={o} className={o === r.result ? 'bt-odd hit' : 'bt-odd'}>
+                  <span className="bt-odd-name">
                     {t.results[o]}
                     {tags.map((tag) => (
-                      <span key={String(tag)} className={tag === t.resultTag ? 'tag tag-result' : 'tag tag-rolled'}>
+                      <span key={tag} className="bt-odd-tag">
                         {tag}
                       </span>
                     ))}
                   </span>
-                  <span className="obar" aria-hidden="true">
+                  <span className="bt-odd-bar" aria-hidden="true">
                     <span style={{ width: `${(r.odds[o] / maxOdds) * 100}%` }} />
                   </span>
-                  <span className="odds-pct">{pct(r.odds[o])}</span>
+                  <span className="bt-odd-pct">{pct(r.odds[o])}</span>
                 </li>
               );
             })}
           </ul>
         </section>
-
-        <motion.section
-          className="result-panel"
-          aria-live="polite"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-        >
-          {r.rolled !== r.result && afterPower && (
-            <p className="chain">
-              {t.results[r.rolled]} → {t.powers[afterPower]} →
-            </p>
-          )}
-          <p className="result-word">{t.results[r.result]}</p>
-          <p className="result-points">
-            <span className="points">{signed(r.points)}</span> {t.pointsFor(who(batSide))}
-          </p>
-          <p className="breakdown">{breakdown.join(' · ')}</p>
-        </motion.section>
       </main>
-      <div className="action-bar">
+      <div className="action-bar bt-action">
         <button type="button" className="main-btn" onClick={next} autoFocus>
           {isOver(game) ? t.seeFinal : t.nextDuel}
         </button>

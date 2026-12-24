@@ -66,6 +66,20 @@ export type Messages = {
   playFaceDown: string;
   pickACard: string;
 
+  board: {
+    round: (round: number) => string;
+    duel: (duel: number, perHalf: number) => string;
+    field: string;
+    plate: string;
+    mound: string;
+    rallyToken: string;
+    faceDown: string;
+    best: string;
+    lowerBetter: string;
+    flight: Record<Outcome, string>;
+    landing: Record<Outcome, string>;
+  };
+
   flipHeading: (duel: number) => string;
   bats: string;
   pitches: string;
@@ -253,6 +267,30 @@ export const en: Messages = {
   attach: (power, effect) => `Attach ${power} (${effect})`,
   playFaceDown: 'Play face down',
   pickACard: 'Pick a card',
+
+  board: {
+    round: (r) => `Round ${r}`,
+    duel: (d, per) => `Duel ${d}/${per}`,
+    field: 'The field',
+    plate: 'Home plate',
+    mound: 'The mound',
+    rallyToken: 'Rally +1',
+    faceDown: 'Face down',
+    best: 'Best',
+    lowerBetter: 'lower is better',
+    flight: {
+      K: 'Strikeout: no ball in play',
+      BB: 'Walk: the batter takes first',
+      HBP: 'Hit by pitch: the batter takes first',
+      '1B': 'Single: the ball drops in front of the outfield',
+      '2B': 'Double: the ball lands in the gap',
+      '3B': 'Triple: the ball rolls into the corner',
+      HR: 'Home run: over the wall',
+      GO: 'Groundout: on the ground to the infield',
+      FO: 'Flyout: caught in the outfield',
+    },
+    landing: { K: 'K', BB: 'BB', HBP: 'HBP', '1B': '1B', '2B': '2B', '3B': '3B', HR: 'HR', GO: 'GO', FO: 'FO' },
+  },
 
   flipHeading: (d) => `Duel ${d} · flip`,
   bats: 'Bats',

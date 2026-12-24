@@ -2,7 +2,10 @@
 // Plays whole matches through the screens, the way a person would.
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { scoreResult } from '../engine/battle';
+import { CONFIG } from '../engine/config';
 import { SAMPLE } from '../engine/test-helpers';
+import { OUTCOMES } from '../engine/types';
 import { en as t } from '../i18n/en';
 import { App } from './App';
 
@@ -93,5 +96,46 @@ describe('battle screens', () => {
     fireEvent.click(rows[1]!);
     expect(screen.queryByRole('checkbox')).toBeNull();
     expect(screen.getAllByRole('img', { name: /Energy \d of \d/ }).length).toBeGreaterThan(0);
+  });
+
+  it('puts your card on the plate when you bat and on the mound when you pitch', () => {
+    render(<App file={SAMPLE} random={fixed(0.3)} />);
+    quickMatch();
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(t.sides.defender) }));
+    fireEvent.click(screen.getByRole('button', { name: t.setup.start }));
+    const mound = () => within(screen.getByRole('group', { name: t.board.mound }));
+    const plate = () => within(screen.getByRole('group', { name: t.board.plate }));
+    // Defender pitches first: the computer's batter waits face down at the plate.
+    expect(plate().getByText(t.choosing)).toBeTruthy();
+    expect(mound().getByText(t.pickACard)).toBeTruthy();
+    fireEvent.click(yourCards().getAllByRole('button')[0]!);
+    expect(mound().getByText(`${t.you} · ${t.pitches}`)).toBeTruthy();
+    // The preview marks the best matchup in words, not only by color.
+    expect(within(screen.getByRole('region', { name: t.cpuBatters })).getAllByText(t.board.best).length).toBeGreaterThan(0);
+  });
+
+  it('draws each result on the field and shows the rally token only while a rally is on', () => {
+    render(<App file={SAMPLE} random={fixed(0.42)} />);
+    quickMatch();
+    fireEvent.click(screen.getByRole('button', { name: t.setup.start }));
+    const byLabel = new Map(OUTCOMES.map((o) => [t.board.flight[o], o]));
+    let seenRally = false;
+    let rally = false;
+    for (let duel = 0; duel < 20; duel++) {
+      fireEvent.click(yourCards().getAllByRole('button')[0]!);
+      fireEvent.click(screen.getByRole('button', { name: t.playFaceDown }));
+      const field = within(screen.getByRole('region', { name: t.board.field }));
+      const label = field.getByRole('img', { name: (n) => byLabel.has(n) }).getAttribute('aria-label')!;
+      const result = byLabel.get(label);
+      expect(result).toBeDefined();
+      expect(screen.getByText(t.results[result!], { selector: '.bt-led-word' })).toBeTruthy();
+      // The token shows the rally after this duel: kept by a flyout, ended by an out or the end of a half.
+      const halfEnds = (duel + 1) % CONFIG.match.duelsPerHalf === 0;
+      rally = halfEnds ? false : scoreResult(rally, result!).rally;
+      if (rally) seenRally = true;
+      expect(field.queryByText(t.board.rallyToken) !== null).toBe(rally);
+      fireEvent.click(screen.getByRole('button', { name: duel === 19 ? t.seeFinal : t.nextDuel }));
+    }
+    expect(seenRally).toBe(true);
   });
 });
